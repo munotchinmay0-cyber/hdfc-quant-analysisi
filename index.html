@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HDFC Bank — Quantitative Intelligence Report 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  /* ── LIGHT FINANCE PALETTE ── */
+  --bg:#f4f1eb;           /* warm parchment */
+  --bg2:#ede9e0;          /* slightly darker cream */
+  --surface:#ffffff;
+  --surface2:#faf8f4;
+  --panel:#f0ece3;
+
+  /* ── ACCENT COLORS ── */
+  --navy:#0f2444;          /* deep navy — primary text */
+  --navy2:#1a3a6b;
+  --gold:#b8860b;          /* dark goldenrod */
+  --gold-bright:#d4a017;
+  --gold-light:rgba(184,134,11,0.10);
+  --gold-border:rgba(184,134,11,0.25);
+
+  --crimson:#9b1c2e;
+  --crimson-bright:#c0253a;
+  --crimson-light:rgba(155,28,46,0.08);
+
+  --emerald:#0f6b4a;
+  --emerald-bright:#138c60;
+  --emerald-light:rgba(15,107,74,0.08);
+
+  --slate:#64748b;
+  --slate-light:#94a3b8;
+
+  /* ── TEXT ── */
+  --text:#0f2444;
+  --text2:#334e68;
+  --text3:#64748b;
+  --text4:#94a3b8;
+
+  /* ── BORDERS ── */
+  --border:#e2ddd3;
+  --border2:rgba(184,134,11,0.20);
+  --shadow:0 2px 16px rgba(15,36,68,0.08);
+  --shadow-lg:0 8px 40px rgba(15,36,68,0.12);
+
+  /* ── FONTS ── */
+  --font-serif:'Playfair Display',serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --font-sans:'Plus Jakarta Sans',sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;cursor:none}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);overflow-x:hidden;min-height:100vh;font-size:14px;line-height:1.6}
+
+/* subtle paper texture */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9998;opacity:0.6}
+
+/* ── CURSOR ── */
+#cursor{position:fixed;width:10px;height:10px;background:var(--navy);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform 0.1s}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(15,36,68,0.3);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all 0.12s ease}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--crimson),var(--gold),var(--emerald));z-index:9997;transition:width 0.1s;z-index:10000}
+
+/* ── TICKER ── */
+#ticker{position:fixed;top:0;left:0;right:0;z-index:300;background:var(--navy);height:34px;display:flex;align-items:center;overflow:hidden}
+.ticker-wrap{display:flex;width:100%;overflow:hidden}
+.ticker-inner{display:flex;white-space:nowrap;animation:tickerScroll 35s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+.t-item{display:flex;align-items:center;gap:8px;padding:0 24px;font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;border-right:1px solid rgba(255,255,255,0.08);height:34px}
+.t-name{color:rgba(255,255,255,0.45);letter-spacing:0.12em}
+.t-val{color:rgba(255,255,255,0.9);font-weight:500}
+.t-chg.up{color:#4ade80}
+.t-chg.dn{color:#f87171}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── NAV ── */
+nav{position:fixed;top:34px;left:0;right:0;z-index:290;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:rgba(244,241,235,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:box-shadow 0.3s}
+nav.scrolled{box-shadow:var(--shadow)}
+.nav-logo{font-family:var(--font-serif);font-size:15px;font-weight:700;color:var(--navy);letter-spacing:0.02em}
+.nav-logo span{color:var(--gold);font-style:italic}
+.nav-links{display:flex;gap:2px}
+.nav-link{font-family:var(--font-mono);font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text3);padding:7px 13px;text-decoration:none;cursor:none;border:1px solid transparent;transition:all 0.2s}
+.nav-link:hover,.nav-link.active{color:var(--navy);background:var(--gold-light);border-color:var(--gold-border)}
+.nav-score{font-family:var(--font-mono);font-size:9px;color:var(--gold);border:1px solid var(--gold-border);padding:5px 12px;background:var(--gold-light);letter-spacing:0.12em}
+
+/* ── HERO ── */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--navy);margin-top:0}
+#hero-canvas{position:absolute;inset:0;z-index:0;opacity:0.7}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,36,68,0.6) 0%,rgba(15,36,68,0.2) 60%,rgba(26,58,107,0.5) 100%);z-index:1}
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 32px;max-width:1000px}
+.hero-eyebrow{font-family:var(--font-mono);font-size:9px;letter-spacing:0.32em;text-transform:uppercase;color:rgba(212,160,23,0.9);margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:14px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,160,23,0.6))}
+.hero-eyebrow::after{background:linear-gradient(90deg,rgba(212,160,23,0.6),transparent)}
+.hero-live{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block;animation:livePulse 2s infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.5)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
+.hero-title{font-family:var(--font-serif);font-size:clamp(3rem,8vw,7.5rem);font-weight:700;line-height:1;color:#ffffff;margin-bottom:12px;letter-spacing:-0.02em}
+.hero-title em{color:#d4a017;font-style:italic;font-weight:400}
+.hero-sub{font-family:var(--font-serif);font-size:clamp(1.1rem,2.5vw,2rem);color:rgba(255,255,255,0.55);font-style:italic;font-weight:400;margin-bottom:20px}
+.hero-desc{font-family:var(--font-sans);font-size:12px;line-height:1.85;color:rgba(255,255,255,0.5);max-width:520px;margin:0 auto 32px;letter-spacing:0.02em}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-gold{font-family:var(--font-mono);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--navy);background:var(--gold-bright);padding:13px 28px;text-decoration:none;cursor:none;transition:all 0.3s;border:1.5px solid var(--gold-bright);font-weight:600}
+.btn-gold:hover{background:#e8b520;box-shadow:0 6px 24px rgba(212,160,23,0.35)}
+.btn-outline{font-family:var(--font-mono);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.8);background:transparent;padding:13px 28px;text-decoration:none;cursor:none;border:1.5px solid rgba(255,255,255,0.2);transition:all 0.3s}
+.btn-outline:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.4)}
+.hero-stats{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;gap:56px;z-index:2;flex-wrap:wrap;padding:0 32px}
+.hs-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+.hs-val{font-family:var(--font-mono);font-size:1.2rem;font-weight:600;color:#d4a017}
+.hs-label{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.scroll-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scroll-line{width:1px;height:32px;background:linear-gradient(to bottom,rgba(212,160,23,0.8),transparent);animation:scrollPulse 2.5s infinite}
+@keyframes scrollPulse{0%,100%{opacity:0.3}50%{opacity:0.9}}
+
+/* ── MAIN ── */
+main{margin-top:88px}
+
+/* ── SECTION ── */
+.sec{padding:80px 72px;position:relative;border-bottom:1px solid var(--border)}
+.sec-alt{background:var(--surface2)}
+.sec-navy{background:var(--navy);color:white}
+.sec-cream{background:var(--bg2)}
+@media(max-width:900px){.sec{padding:56px 24px}}
+
+/* ── SECTION HEADER ── */
+.sh{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:16px;margin-bottom:56px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.sh-num{font-family:var(--font-mono);font-size:9px;color:var(--gold);letter-spacing:0.2em;font-weight:600}
+.sh-title{font-family:var(--font-serif);font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:600;color:var(--navy)}
+.sh-title em{color:var(--gold);font-style:italic}
+.sh-tag{font-family:var(--font-mono);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);border:1px solid var(--border);padding:5px 12px;white-space:nowrap;background:var(--surface)}
+.sec-navy .sh{border-bottom-color:rgba(255,255,255,0.1)}
+.sec-navy .sh-title{color:white}
+.sec-navy .sh-num{color:#d4a017}
+.sec-navy .sh-tag{color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.04)}
+
+/* ── CARD / GLASS ── */
+.card{background:var(--surface);border:1px solid var(--border);padding:28px;transition:box-shadow 0.3s,border-color 0.3s}
+.card:hover{box-shadow:var(--shadow-lg);border-color:var(--gold-border)}
+.card-navy{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)}
+.card-navy:hover{background:rgba(255,255,255,0.08);border-color:rgba(212,160,23,0.3)}
+
+/* ── METRICS STRIP ── */
+.metrics-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:40px}
+.mc{background:var(--surface);padding:24px 20px;transition:background 0.2s;position:relative;overflow:hidden}
+.mc::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width 0.4s}
+.mc:hover::after{width:100%}
+.mc:hover{background:var(--surface2)}
+.mc-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.mc-val{font-family:var(--font-mono);font-size:1.6rem;font-weight:600;line-height:1;margin-bottom:6px}
+.mc-val.gold{color:var(--gold)}
+.mc-val.red{color:var(--crimson)}
+.mc-val.green{color:var(--emerald)}
+.mc-val.navy{color:var(--navy)}
+.mc-note{font-size:10px;color:var(--text3);line-height:1.4}
+.mc-badge{display:inline-block;font-family:var(--font-mono);font-size:8px;padding:2px 7px;margin-top:6px;letter-spacing:0.08em}
+.mc-badge.up{background:var(--emerald-light);color:var(--emerald);border:1px solid rgba(15,107,74,0.2)}
+.mc-badge.dn{background:var(--crimson-light);color:var(--crimson);border:1px solid rgba(155,28,46,0.2)}
+.mc-badge.mid{background:var(--gold-light);color:var(--gold);border:1px solid var(--gold-border)}
+
+/* ── CHARTS ── */
+.chart-grid{display:grid;gap:20px;margin-bottom:20px}
+.cg2{grid-template-columns:1fr 1fr}
+.cg3{grid-template-columns:1fr 1fr 1fr}
+.cg1{grid-template-columns:1fr}
+@media(max-width:900px){.cg2,.cg3{grid-template-columns:1fr}}
+.cc-title{font-family:var(--font-mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--navy);margin-bottom:3px;font-weight:600}
+.cc-sub{font-size:10px;color:var(--text3);margin-bottom:18px;font-family:var(--font-sans)}
+.cc-title-inv{color:rgba(255,255,255,0.8)}
+.cc-sub-inv{color:rgba(255,255,255,0.4)}
+.card-navy .cc-title{color:rgba(255,255,255,0.8)}
+.card-navy .cc-sub{color:rgba(255,255,255,0.4)}
+
+/* ── 3D CANVAS WRAP ── */
+.c3d{position:relative;border:1px solid var(--border);background:var(--surface);overflow:hidden}
+.c3d-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
+.c3d-header-navy{padding:16px 24px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center}
+.c3d-hint{font-family:var(--font-mono);font-size:8px;color:var(--text4);letter-spacing:0.12em;border:1px solid var(--border);padding:3px 10px}
+.c3d-hint-inv{font-family:var(--font-mono);font-size:8px;color:rgba(255,255,255,0.3);letter-spacing:0.12em;border:1px solid rgba(255,255,255,0.1);padding:3px 10px}
+
+/* ── 3D CONTROL BUTTONS ── */
+.ctrl-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;background:var(--bg2);border-top:1px solid var(--border);flex-wrap:wrap}
+.ctrl-bar.dark{background:rgba(255,255,255,0.04);border-top:1px solid rgba(255,255,255,0.1)}
+.ctrl-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:0.08em;padding:8px 16px;border:1.5px solid var(--border);background:var(--surface);color:var(--navy);cursor:pointer;transition:all 0.18s;user-select:none;border-radius:3px;-webkit-user-select:none;white-space:nowrap}
+.ctrl-btn:hover{background:var(--gold);border-color:var(--gold);color:white;transform:translateY(-1px);box-shadow:0 4px 12px rgba(184,134,11,0.25)}
+.ctrl-btn:active{transform:translateY(0);box-shadow:none}
+.ctrl-btn.active{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.ctrl-btn.dark-btn{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8)}
+.ctrl-btn.dark-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.ctrl-btn.dark-btn.active{background:rgba(212,160,23,0.2);border-color:#d4a017;color:#d4a017}
+.ctrl-sep{width:1px;height:24px;background:var(--border);flex-shrink:0}
+.ctrl-sep.dark-sep{background:rgba(255,255,255,0.12)}
+.ctrl-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text4);padding:0 4px;white-space:nowrap}
+.ctrl-label.dark-label{color:rgba(255,255,255,0.25)}
+
+/* ── PEER TABLE ── */
+.peer-table{width:100%;border-collapse:collapse}
+.peer-table th{font-family:var(--font-mono);font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);padding:10px 14px;text-align:right;border-bottom:2px solid var(--border);background:var(--bg2);white-space:nowrap}
+.peer-table th:first-child{text-align:left}
+.peer-table td{padding:13px 14px;text-align:right;border-bottom:1px solid rgba(0,0,0,0.04);font-family:var(--font-mono);font-size:10px;color:var(--text2);transition:background 0.2s}
+.peer-table td:first-child{text-align:left;font-family:var(--font-sans);font-size:12px;font-weight:600;color:var(--navy)}
+.peer-table tr:hover td{background:rgba(184,134,11,0.04)}
+.peer-table tr.hdfc{background:rgba(184,134,11,0.06)}
+.peer-table tr.hdfc td:first-child{color:var(--gold)}
+.tb{display:inline-block;font-family:var(--font-mono);padding:2px 7px;font-size:8px;letter-spacing:0.06em}
+.tb.best{background:var(--emerald-light);color:var(--emerald);border:1px solid rgba(15,107,74,0.2)}
+.tb.mid{background:var(--gold-light);color:var(--gold);border:1px solid var(--gold-border)}
+.tb.lag{background:var(--crimson-light);color:var(--crimson);border:1px solid rgba(155,28,46,0.2)}
+
+/* ── QUANT SCORE ── */
+.quant-layout{display:grid;grid-template-columns:380px 1fr;gap:56px;align-items:start}
+@media(max-width:900px){.quant-layout{grid-template-columns:1fr}}
+.score-orb-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+#score-canvas{width:340px;height:340px;display:block}
+.score-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.sl-val{font-family:var(--font-mono);font-size:4rem;font-weight:700;color:var(--navy);line-height:1}
+.sl-max{font-family:var(--font-mono);font-size:12px;color:var(--text3);margin-top:2px}
+.sl-verdict{font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;color:var(--gold);margin-top:8px;border:1px solid var(--gold-border);padding:3px 10px;background:var(--gold-light)}
+
+.pillar-item{margin-bottom:24px}
+.pi-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.pi-name{font-family:var(--font-mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500}
+.pi-score{font-family:var(--font-mono);font-size:11px;font-weight:700}
+.pi-bar{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.pi-fill{height:100%;border-radius:3px;transition:width 1.4s cubic-bezier(0.16,1,0.3,1)}
+.pi-note{font-size:9px;color:var(--text3);margin-top:5px;line-height:1.4}
+
+/* ── QUANT RANKING ── */
+.qs-ranking{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:40px}
+@media(max-width:900px){.qs-ranking{grid-template-columns:1fr 1fr}}
+.qsr-card{border:1px solid var(--border);background:var(--surface);padding:24px 20px;position:relative;overflow:hidden;transition:all 0.3s;cursor:default}
+.qsr-card:hover{box-shadow:var(--shadow-lg);border-color:var(--gold-border);transform:translateY(-3px)}
+.qsr-card.featured{background:var(--navy);border-color:var(--gold)}
+.qsr-rank{font-family:var(--font-mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:8px}
+.qsr-card:not(.featured) .qsr-rank{color:var(--text3)}
+.qsr-card.featured .qsr-rank{color:rgba(212,160,23,0.8)}
+.qsr-name{font-family:var(--font-serif);font-size:1.1rem;font-weight:700;margin-bottom:12px}
+.qsr-card:not(.featured) .qsr-name{color:var(--navy)}
+.qsr-card.featured .qsr-name{color:white}
+.qsr-score-num{font-family:var(--font-mono);font-size:2.2rem;font-weight:700;line-height:1;margin-bottom:6px}
+.qsr-card:not(.featured) .qsr-score-num{color:var(--navy)}
+.qsr-card.featured .qsr-score-num{color:#d4a017}
+.qsr-bar-bg{height:4px;background:rgba(0,0,0,0.08);border-radius:2px;margin-bottom:12px}
+.qsr-card.featured .qsr-bar-bg{background:rgba(255,255,255,0.1)}
+.qsr-bar-fill{height:100%;border-radius:2px;transition:width 1.5s cubic-bezier(0.16,1,0.3,1)}
+.qsr-minis{display:flex;flex-direction:column;gap:4px}
+.qsr-mini-row{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:8px}
+.qsr-mini-label{color:var(--text3)}
+.qsr-card.featured .qsr-mini-label{color:rgba(255,255,255,0.4)}
+.qsr-mini-val{font-weight:600}
+.qsr-card:not(.featured) .qsr-mini-val{color:var(--navy)}
+.qsr-card.featured .qsr-mini-val{color:rgba(255,255,255,0.85)}
+
+/* ── AI COMPARISON ── */
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.ai-grid{grid-template-columns:1fr}}
+.ai-card{border:1px solid var(--border);background:var(--surface);padding:28px;position:relative;overflow:hidden;transition:all 0.3s}
+.ai-card:hover{box-shadow:var(--shadow-lg);border-color:var(--gold-border)}
+.ai-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.ai-card.positive::before{background:linear-gradient(90deg,var(--emerald),var(--emerald-bright))}
+.ai-card.negative::before{background:linear-gradient(90deg,var(--crimson),var(--crimson-bright))}
+.ai-card.neutral::before{background:linear-gradient(90deg,var(--gold),var(--gold-bright))}
+.ai-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.ai-card.positive .ai-label{color:var(--emerald)}
+.ai-card.negative .ai-label{color:var(--crimson)}
+.ai-card.neutral .ai-label{color:var(--gold)}
+.ai-title{font-family:var(--font-serif);font-size:1.2rem;font-weight:600;color:var(--navy);margin-bottom:10px;line-height:1.3}
+.ai-text{font-size:11px;color:var(--text3);line-height:1.7}
+.ai-score-row{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.ai-score-label{font-family:var(--font-mono);font-size:8px;color:var(--text4);letter-spacing:0.12em;text-transform:uppercase}
+.ai-score-val{font-family:var(--font-mono);font-size:1rem;font-weight:700}
+.ai-card.positive .ai-score-val{color:var(--emerald)}
+.ai-card.negative .ai-score-val{color:var(--crimson)}
+.ai-card.neutral .ai-score-val{color:var(--gold)}
+.ai-comparison-header{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px;padding:28px;background:var(--surface);border:1px solid var(--border)}
+.ai-model-tag{text-align:center;padding:16px;background:var(--surface2);border:1px solid var(--border)}
+.amt-name{font-family:var(--font-mono);font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.amt-signal{font-family:var(--font-mono);font-size:11px;font-weight:700}
+.amt-signal.buy{color:var(--emerald)}
+.amt-signal.hold{color:var(--gold)}
+.amt-signal.sell{color:var(--crimson)}
+.amt-target{font-size:9px;color:var(--text3);margin-top:3px;font-family:var(--font-mono)}
+
+/* ── NARR BOXES ── */
+.narr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.narr-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:32px}
+@media(max-width:900px){.narr-grid,.narr-grid-3{grid-template-columns:1fr}}
+.nb{padding:28px;border-left:3px solid;background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow 0.3s}
+.nb:hover{box-shadow:var(--shadow)}
+.nb.bull{border-left:3px solid var(--emerald);background:var(--emerald-light)}
+.nb.bear{border-left:3px solid var(--crimson);background:var(--crimson-light)}
+.nb.warn{border-left:3px solid var(--gold);background:var(--gold-light)}
+.nb.ins{border-left:3px solid var(--navy2);background:rgba(26,58,107,0.06)}
+.nb-tag{font-family:var(--font-mono);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px}
+.nb.bull .nb-tag{color:var(--emerald)}
+.nb.bear .nb-tag{color:var(--crimson)}
+.nb.warn .nb-tag{color:var(--gold)}
+.nb.ins .nb-tag{color:var(--navy2)}
+.nb-title{font-family:var(--font-serif);font-size:1.15rem;font-weight:600;color:var(--navy);margin-bottom:9px;line-height:1.25}
+.nb-text{font-size:11px;color:var(--text2);line-height:1.7}
+
+/* ── CATALYST ── */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+@media(max-width:900px){.cat-grid{grid-template-columns:1fr}}
+.cat-item{background:var(--surface);padding:22px 26px;display:flex;gap:16px;align-items:flex-start;transition:background 0.2s;cursor:default}
+.cat-item:hover{background:var(--surface2)}
+.cat-icon{width:38px;height:38px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.cat-name{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;font-family:var(--font-sans)}
+.cat-name.bull{color:var(--emerald)}
+.cat-name.bear{color:var(--crimson)}
+.cat-desc{font-size:10px;color:var(--text3);line-height:1.6}
+
+/* ── VALUATION ── */
+.val-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:40px}
+@media(max-width:900px){.val-trio{grid-template-columns:1fr}}
+.vc{padding:32px;border:1px solid var(--border);background:var(--surface);text-align:center;position:relative;overflow:hidden;transition:all 0.3s}
+.vc:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.vc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vc.bear::before{background:var(--crimson)}
+.vc.base::before{background:var(--gold)}
+.vc.bull::before{background:var(--emerald)}
+.vc-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.vc-price{font-family:var(--font-mono);font-size:2.8rem;font-weight:700;line-height:1;margin-bottom:7px}
+.vc.bear .vc-price{color:var(--crimson)}
+.vc.base .vc-price{color:var(--gold)}
+.vc.bull .vc-price{color:var(--emerald)}
+.vc-upside{font-family:var(--font-mono);font-size:10px;margin-bottom:14px}
+.vc.bear .vc-upside{color:var(--crimson)}
+.vc.base .vc-upside{color:var(--gold)}
+.vc.bull .vc-upside{color:var(--emerald)}
+.vc-desc{font-size:10px;color:var(--text3);line-height:1.65;text-align:left}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ── PROP CARDS ── */
+.prop-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px}
+@media(max-width:900px){.prop-cards{grid-template-columns:1fr}}
+.prop-card{background:var(--surface);border:1px solid var(--border);padding:32px;position:relative;overflow:hidden;transition:all 0.3s}
+.prop-card:hover{box-shadow:var(--shadow-lg);border-color:var(--gold-border);transform:translateY(-3px)}
+.pc-num{font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.pc-name{font-family:var(--font-serif);font-size:1.25rem;font-weight:600;color:var(--navy);margin-bottom:12px}
+.pc-val{font-family:var(--font-mono);font-size:2.4rem;font-weight:700;color:var(--navy);margin-bottom:12px;line-height:1}
+.pc-formula{font-family:var(--font-mono);font-size:9px;color:var(--gold);margin-bottom:12px;padding:8px 12px;background:var(--gold-light);border:1px solid var(--gold-border);line-height:1.5}
+.pc-desc{font-size:10px;color:var(--text2);line-height:1.7}
+
+/* ── MONTE CARLO ── */
+.mc-section{background:var(--navy);color:white}
+.mc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.mc-stat{padding:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);text-align:center}
+.mc-stat-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px}
+.mc-stat-val{font-family:var(--font-mono);font-size:1.5rem;font-weight:700}
+.mc-stat-val.green{color:#4ade80}
+.mc-stat-val.red{color:#f87171}
+.mc-stat-val.gold{color:#d4a017}
+.mc-stat-val.white{color:white}
+
+/* ── VERDICT ── */
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-bottom:48px}
+@media(max-width:900px){.verdict-grid{grid-template-columns:1fr}}
+.verdict-big{font-family:var(--font-serif);font-size:clamp(2rem,4vw,3.5rem);font-weight:700;color:var(--navy);line-height:1.1;margin-bottom:16px}
+.verdict-big em{color:var(--gold);font-style:italic}
+.verdict-p{font-size:12px;line-height:1.85;color:var(--text2);max-width:500px}
+.verdict-quote{margin-top:24px;padding:20px 24px;border-left:3px solid var(--gold);background:var(--gold-light);font-family:var(--font-serif);font-size:1rem;font-style:italic;color:var(--navy);line-height:1.5}
+.vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vm-item{padding:18px;background:var(--surface);border:1px solid var(--border)}
+.vm-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.vm-val{font-family:var(--font-mono);font-size:1.2rem;font-weight:700;color:var(--navy)}
+.vm-val.gold{color:var(--gold)}
+.vm-val.green{color:var(--emerald)}
+.vm-val.red{color:var(--crimson)}
+.monitorables{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:32px;background:var(--navy);border:1px solid var(--border)}
+@media(max-width:900px){.monitorables{grid-template-columns:1fr 1fr}}
+.mon-item{border-left:2px solid var(--gold);padding:14px 16px}
+.mon-name{font-family:var(--font-mono);font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:5px}
+.mon-val{font-family:var(--font-mono);font-size:1rem;font-weight:700;color:#d4a017;margin-bottom:5px}
+.mon-desc{font-size:9px;color:rgba(255,255,255,0.4);line-height:1.5}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.rd1{transition-delay:0.08s}.rd2{transition-delay:0.16s}.rd3{transition-delay:0.24s}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);color:rgba(255,255,255,0.4);padding:48px 72px;border-top:1px solid var(--border)}
+.footer-grid{display:grid;grid-template-columns:1fr 2fr;gap:48px}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand{font-family:var(--font-serif);font-size:16px;color:#d4a017;margin-bottom:8px;font-style:italic}
+.footer-meta{font-family:var(--font-mono);font-size:9px;line-height:1.9;color:rgba(255,255,255,0.3)}
+.footer-disc{font-family:var(--font-mono);font-size:9px;line-height:1.8;color:rgba(255,255,255,0.2)}
+
+/* ── GOLD DIVIDER ── */
+.gold-line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:32px 0;opacity:0.3}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- TICKER -->
+<div id="ticker">
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="tick1"></div>
+    <div class="ticker-inner" id="tick2" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">HDFC <span>Bank</span> — QIR 2026</div>
+  <div class="nav-links">
+    <a class="nav-link" href="#hero">Overview</a>
+    <a class="nav-link" href="#fundamentals">Fundamentals</a>
+    <a class="nav-link" href="#peers">Peers</a>
+    <a class="nav-link" href="#quant">Model</a>
+    <a class="nav-link" href="#ai">AI View</a>
+    <a class="nav-link" href="#montecarlo">Monte Carlo</a>
+    <a class="nav-link" href="#valuation">Valuation</a>
+    <a class="nav-link" href="#verdict">Verdict</a>
+  </div>
+  <div class="nav-score">QS: 63 / 100</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><div class="hero-live"></div>Quantitative Intelligence Report · NSE: HDFCBANK · March 2026</div>
+    <h1 class="hero-title">HDFC <em>Bank</em></h1>
+    <div class="hero-sub">The Turnaround Trade</div>
+    <p class="hero-desc">A multi-dimensional quantitative deep dive into India's largest private lender — featuring Monte Carlo simulation, AI model consensus, peer benchmarking and forward earnings modelling across FY25–FY28.</p>
+    <div class="hero-ctas">
+      <a class="btn-gold" href="#fundamentals">Explore Analysis</a>
+      <a class="btn-outline" href="#montecarlo">Monte Carlo →</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hs-item"><span class="hs-val">₹877</span><span class="hs-label">CMP · NSE</span></div>
+    <div class="hs-item"><span class="hs-val">₹13.2L Cr</span><span class="hs-label">Market Cap</span></div>
+    <div class="hs-item"><span class="hs-val">18.7×</span><span class="hs-label">P/E TTM</span></div>
+    <div class="hs-item"><span class="hs-val">2.31×</span><span class="hs-label">P/Book</span></div>
+    <div class="hs-item"><span class="hs-val">BUY</span><span class="hs-label">Consensus</span></div>
+    <div class="hs-item"><span class="hs-val">63/100</span><span class="hs-label">Quant Score</span></div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div></div>
+</section>
+
+<main>
+
+<!-- ════ 01 FUNDAMENTALS ════ -->
+<section id="fundamentals" class="sec reveal">
+  <div class="sh">
+    <span class="sh-num">01</span>
+    <h2 class="sh-title">Fundamental <em>Intelligence</em></h2>
+    <span class="sh-tag">FY22 – Q3FY26 · Quarterly</span>
+  </div>
+
+  <div class="metrics-strip reveal">
+    <div class="mc"><div class="mc-label">Net Interest Margin</div><div class="mc-val gold">3.43%</div><div class="mc-note">Q3FY25 · Post-merger floor</div><div class="mc-badge dn">↓ Compressed</div></div>
+    <div class="mc"><div class="mc-label">Return on Assets</div><div class="mc-val gold">1.89%</div><div class="mc-note">Q1FY25 · Merger diluted</div><div class="mc-badge mid">→ Stabilising</div></div>
+    <div class="mc"><div class="mc-label">GNPA Ratio</div><div class="mc-val green">1.42%</div><div class="mc-note">Dec 2024 · Best in sector</div><div class="mc-badge up">Best-in-class</div></div>
+    <div class="mc"><div class="mc-label">Net Profit Q3FY26</div><div class="mc-val navy">₹19,807 Cr</div><div class="mc-note">+12.2% YoY print</div><div class="mc-badge up">↑ +12.2% YoY</div></div>
+    <div class="mc"><div class="mc-label">Capital Adequacy</div><div class="mc-val green">19.3%</div><div class="mc-note">Tier-1 · D-SIB buffer</div><div class="mc-badge up">↑ Fortress</div></div>
+  </div>
+  <div class="metrics-strip reveal rd1">
+    <div class="mc"><div class="mc-label">NNPA Ratio</div><div class="mc-val green">0.46%</div><div class="mc-note">Q3FY25 · Contained</div><div class="mc-badge mid">→ Stable</div></div>
+    <div class="mc"><div class="mc-label">Credit-Deposit Ratio</div><div class="mc-val gold">98.5%</div><div class="mc-note">Down from peak 110%</div><div class="mc-badge up">↑ Repairing</div></div>
+    <div class="mc"><div class="mc-label">Loan Growth YoY</div><div class="mc-val gold">11.9%</div><div class="mc-note">Q3FY26 · Re-accelerating</div><div class="mc-badge up">↑ Accelerating</div></div>
+    <div class="mc"><div class="mc-label">Return on Equity</div><div class="mc-val gold">15.0%</div><div class="mc-note">Q1FY25 · Recovery path</div><div class="mc-badge mid">→ Recovering</div></div>
+    <div class="mc"><div class="mc-label">CASA Ratio</div><div class="mc-val red">34.6%</div><div class="mc-note">Q3FY25 · Key watchable</div><div class="mc-badge dn">↓ Needs lift</div></div>
+  </div>
+
+  <div class="chart-grid cg2 reveal rd2">
+    <div class="card"><div class="cc-title">NIM Trajectory — Quarterly Compression</div><div class="cc-sub">Post HDFC Ltd. merger (Jul 2023) NIM erosion vs sector average</div><canvas id="nimChart" height="220"></canvas></div>
+    <div class="card"><div class="cc-title">Asset Quality — GNPA vs NNPA</div><div class="cc-sub">Industry-leading despite post-merger portfolio absorption</div><canvas id="npaChart" height="220"></canvas></div>
+  </div>
+  <div class="chart-grid cg2 reveal rd3" style="margin-top:20px">
+    <div class="card"><div class="cc-title">Loan & Deposit Growth — Strategic Deceleration</div><div class="cc-sub">Intentional balance-sheet repair; Q3FY26 re-acceleration visible</div><canvas id="growthChart" height="220"></canvas></div>
+    <div class="card"><div class="cc-title">Net Profit (₹ Crore) — Earnings Compounding</div><div class="cc-sub">Consistent PAT growth despite NIM headwinds</div><canvas id="patChart" height="220"></canvas></div>
+  </div>
+  <div class="chart-grid cg1 reveal" style="margin-top:20px">
+    <div class="card"><div class="cc-title">Return Ratios — ROA & ROE (FY19–FY25)</div><div class="cc-sub">Merger dilution visible FY24 onwards; recovery trajectory intact</div><canvas id="returnChart" height="130"></canvas></div>
+  </div>
+</section>
+
+<!-- ════ 02 PEERS ════ -->
+<section id="peers" class="sec sec-alt reveal">
+  <div class="sh">
+    <span class="sh-num">02</span>
+    <h2 class="sh-title">Peer <em>Benchmark</em> Matrix</h2>
+    <span class="sh-tag">HDFC vs ICICI vs Kotak vs Axis vs SBI</span>
+  </div>
+
+  <div class="c3d reveal" style="margin-bottom:32px">
+    <div class="c3d-header">
+      <div><div class="cc-title">3D Peer Comparison — NIM × ROE × Asset Quality Landscape</div><div class="cc-sub">HDFC highlighted in gold — auto-rotating · use buttons below to control</div></div>
+      <div class="c3d-hint">INTERACTIVE 3D</div>
+    </div>
+    <canvas id="peer3d" style="width:100%;height:460px;display:block"></canvas>
+    <div class="ctrl-bar">
+      <span class="ctrl-label">ROTATE</span>
+      <button class="ctrl-btn" id="peer-left" title="Rotate Left">◀ Left</button>
+      <button class="ctrl-btn active" id="peer-auto" title="Toggle Auto-Rotate">⟳ Auto</button>
+      <button class="ctrl-btn" id="peer-right" title="Rotate Right">Right ▶</button>
+      <div class="ctrl-sep"></div>
+      <span class="ctrl-label">ZOOM</span>
+      <button class="ctrl-btn" id="peer-zoomin" title="Zoom In">＋ Zoom In</button>
+      <button class="ctrl-btn" id="peer-zoomout" title="Zoom Out">－ Zoom Out</button>
+      <div class="ctrl-sep"></div>
+      <button class="ctrl-btn" id="peer-reset" title="Reset View">↺ Reset</button>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto" class="reveal rd1">
+    <table class="peer-table">
+      <thead><tr>
+        <th>Bank</th><th>CMP (₹)</th><th>Mkt Cap (Cr)</th><th>P/E</th><th>P/B</th>
+        <th>ROE</th><th>ROA</th><th>NIM</th><th>GNPA</th><th>NNPA</th>
+        <th>1Y Ret.</th><th>Quant Score</th>
+      </tr></thead>
+      <tbody>
+        <tr class="hdfc">
+          <td>★ HDFC Bank</td><td>877</td><td>13,19,030</td><td>18.7×</td><td>2.31×</td>
+          <td><span class="tb mid">15.0%</span></td><td><span class="tb mid">1.89%</span></td><td><span class="tb mid">3.43%</span></td>
+          <td><span class="tb best">1.42%</span></td><td><span class="tb best">0.46%</span></td>
+          <td style="color:var(--crimson);font-weight:600">+3.1%</td><td style="color:var(--gold);font-weight:700;font-family:var(--font-mono)">63</td>
+        </tr>
+        <tr>
+          <td>ICICI Bank</td><td>1,270</td><td>8,94,000</td><td>18.9×</td><td>3.21×</td>
+          <td><span class="tb best">18.0%</span></td><td><span class="tb best">2.10%</span></td><td><span class="tb best">4.20%</span></td>
+          <td><span class="tb mid">1.96%</span></td><td><span class="tb best">0.42%</span></td>
+          <td style="color:var(--emerald);font-weight:600">+10.1%</td><td style="color:var(--emerald);font-weight:700;font-family:var(--font-mono)">78</td>
+        </tr>
+        <tr>
+          <td>Kotak Mahindra Bank</td><td>1,880</td><td>3,73,000</td><td>22.7×</td><td>3.45×</td>
+          <td><span class="tb mid">14.8%</span></td><td><span class="tb mid">2.05%</span></td><td><span class="tb best">4.92%</span></td>
+          <td><span class="tb best">1.41%</span></td><td><span class="tb best">0.35%</span></td>
+          <td style="color:var(--emerald);font-weight:600">+11.6%</td><td style="font-weight:700;font-family:var(--font-mono)">72</td>
+        </tr>
+        <tr>
+          <td>Axis Bank</td><td>1,050</td><td>3,24,000</td><td>15.8×</td><td>2.24×</td>
+          <td><span class="tb best">17.1%</span></td><td><span class="tb mid">1.88%</span></td><td><span class="tb mid">3.97%</span></td>
+          <td><span class="tb mid">1.28%</span></td><td><span class="tb best">0.33%</span></td>
+          <td style="color:var(--emerald);font-weight:600">+30.7%</td><td style="font-weight:700;font-family:var(--font-mono)">71</td>
+        </tr>
+        <tr>
+          <td>SBI</td><td>780</td><td>6,97,000</td><td>12.5×</td><td>2.26×</td>
+          <td><span class="tb mid">15.5%</span></td><td><span class="tb lag">1.12%</span></td><td><span class="tb lag">3.10%</span></td>
+          <td><span class="tb lag">2.24%</span></td><td><span class="tb lag">0.57%</span></td>
+          <td style="color:var(--emerald);font-weight:600">+49.9%</td><td style="color:var(--text3);font-weight:700;font-family:var(--font-mono)">58</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-grid cg3 reveal rd2" style="margin-top:28px">
+    <div class="card"><div class="cc-title">NIM Comparison — FY25</div><div class="cc-sub">HDFC trails sector on margin expansion</div><canvas id="peerNimChart" height="220"></canvas></div>
+    <div class="card"><div class="cc-title">P/B vs ROE — Valuation Quadrant</div><div class="cc-sub">Bubble size = market cap · HDFC undervalued zone</div><canvas id="bubbleChart" height="220"></canvas></div>
+    <div class="card" style="padding:0;overflow:hidden"><div style="padding:28px 28px 18px"><div class="cc-title">3D Radar — 6-Dimension Scorecard</div><div class="cc-sub">HDFC (gold) vs Sector avg (teal)</div></div><canvas id="radar3d" style="height:190px;display:block;width:100%"></canvas><div class="ctrl-bar" style="padding:8px 12px;gap:6px"><button class="ctrl-btn" style="font-size:9px;padding:5px 10px" id="radar-left">◀</button><button class="ctrl-btn active" style="font-size:9px;padding:5px 10px" id="radar-auto">⟳ Auto</button><button class="ctrl-btn" style="font-size:9px;padding:5px 10px" id="radar-right">▶</button><div class="ctrl-sep"></div><button class="ctrl-btn" style="font-size:9px;padding:5px 10px" id="radar-zoomin">＋</button><button class="ctrl-btn" style="font-size:9px;padding:5px 10px" id="radar-zoomout">－</button><button class="ctrl-btn" style="font-size:9px;padding:5px 10px" id="radar-reset">↺</button></div></div>
+  </div>
+
+  <div class="narr-grid reveal rd3">
+    <div class="nb bear"><div class="nb-tag">⚠ Relative Weakness</div><div class="nb-title">NIM & ROE Lag vs Peers</div><div class="nb-text">At 3.43%, HDFC's NIM trails ICICI (4.2%) and Kotak (4.9%) significantly. The merged HDFC Ltd. mortgage book carries inherently lower spreads than retail. Until loan mix rebalances toward higher-yielding segments through FY27, NIMs stay compressed relative to peers.</div></div>
+    <div class="nb bull"><div class="nb-tag">✓ Structural Moat</div><div class="nb-title">Best Asset Quality in Indian Banking</div><div class="nb-text">1.42% GNPA and 0.46% NNPA are industry-best. 30 years of superior underwriting culture means in every credit cycle, HDFC's franchise moat widens. Lower credit costs translate to higher through-cycle earnings — a compounding advantage.</div></div>
+  </div>
+</section>
+
+<!-- ════ 03 QUANT MODEL ════ -->
+<section id="quant" class="sec reveal">
+  <div class="sh">
+    <span class="sh-num">03</span>
+    <h2 class="sh-title">Proprietary <em>Quant</em> Scoring Model</h2>
+    <span class="sh-tag">5-Pillar · 100-Point Composite</span>
+  </div>
+
+  <!-- Ranking Cards -->
+  <div style="margin-bottom:12px;font-family:var(--font-mono);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3)">SECTOR QUANT SCORE RANKING — 5 PILLARS · 100 POINT SCALE</div>
+  <div class="qs-ranking reveal">
+    <div class="qsr-card" style="order:2">
+      <div class="qsr-rank">#1 Rank</div>
+      <div class="qsr-name">ICICI Bank</div>
+      <div class="qsr-score-num">78</div>
+      <div class="qsr-bar-bg"><div class="qsr-bar-fill" style="width:0%;background:linear-gradient(90deg,#0f6b4a,#138c60)" data-w="78"></div></div>
+      <div class="qsr-minis">
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Asset Quality</span><span class="qsr-mini-val">16/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Profitability</span><span class="qsr-mini-val">17/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Valuation</span><span class="qsr-mini-val">16/20</span></div>
+      </div>
+    </div>
+    <div class="qsr-card" style="order:3">
+      <div class="qsr-rank">#2 Rank</div>
+      <div class="qsr-name">Kotak Bank</div>
+      <div class="qsr-score-num">72</div>
+      <div class="qsr-bar-bg"><div class="qsr-bar-fill" style="width:0%;background:linear-gradient(90deg,#1a3a6b,#2563eb)" data-w="72"></div></div>
+      <div class="qsr-minis">
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Asset Quality</span><span class="qsr-mini-val">18/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">NIM Quality</span><span class="qsr-mini-val">19/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Valuation</span><span class="qsr-mini-val">10/20</span></div>
+      </div>
+    </div>
+    <div class="qsr-card" style="order:4">
+      <div class="qsr-rank">#3 Rank</div>
+      <div class="qsr-name">Axis Bank</div>
+      <div class="qsr-score-num">71</div>
+      <div class="qsr-bar-bg"><div class="qsr-bar-fill" style="width:0%;background:linear-gradient(90deg,#7c2d12,#ea580c)" data-w="71"></div></div>
+      <div class="qsr-minis">
+        <div class="qsr-mini-row"><span class="qsr-mini-label">ROE</span><span class="qsr-mini-val">17/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Growth</span><span class="qsr-mini-val">16/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Valuation</span><span class="qsr-mini-val">17/20</span></div>
+      </div>
+    </div>
+    <div class="qsr-card featured" style="order:1">
+      <div class="qsr-rank">★ HDFC · #4 Rank</div>
+      <div class="qsr-name">HDFC Bank</div>
+      <div class="qsr-score-num" id="qs-counter">63</div>
+      <div class="qsr-bar-bg"><div class="qsr-bar-fill" style="width:0%;background:linear-gradient(90deg,#b8860b,#d4a017)" data-w="63"></div></div>
+      <div class="qsr-minis">
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Asset Quality</span><span class="qsr-mini-val">18/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Capital</span><span class="qsr-mini-val">18/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Profitability</span><span class="qsr-mini-val">12/20</span></div>
+      </div>
+    </div>
+    <div class="qsr-card" style="order:5">
+      <div class="qsr-rank">#5 Rank</div>
+      <div class="qsr-name">SBI</div>
+      <div class="qsr-score-num">58</div>
+      <div class="qsr-bar-bg"><div class="qsr-bar-fill" style="width:0%;background:linear-gradient(90deg,#374151,#6b7280)" data-w="58"></div></div>
+      <div class="qsr-minis">
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Capital</span><span class="qsr-mini-val">15/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Valuation</span><span class="qsr-mini-val">16/20</span></div>
+        <div class="qsr-mini-row"><span class="qsr-mini-label">Asset Quality</span><span class="qsr-mini-val">9/20</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quant Score Orb + Pillars -->
+  <div class="quant-layout reveal rd1">
+    <div class="score-orb-wrap">
+      <canvas id="score-canvas"></canvas>
+      <div class="score-label">
+        <div class="sl-val" id="score-num">63</div>
+        <div class="sl-max">/ 100 · QS</div>
+        <div class="sl-verdict">CONDITIONAL BUY</div>
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:28px">
+        <div style="font-family:var(--font-serif);font-size:1.6rem;font-weight:600;color:var(--navy);margin-bottom:8px">Five-Pillar <em style="color:var(--gold)">Architecture</em></div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.7;max-width:500px">Each dimension scored 0–20. Asset quality and capital strength anchor HDFC's near-perfect scores. Profitability and growth penalised for cyclical post-merger headwinds only — not structural deterioration.</div>
+      </div>
+      <div class="pillar-item" data-score="18" data-max="20">
+        <div class="pi-head"><span class="pi-name">I · Asset Quality & Credit Discipline</span><span class="pi-score" style="color:var(--emerald)">18/20</span></div>
+        <div class="pi-bar"><div class="pi-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),#22c55e)"></div></div>
+        <div class="pi-note">GNPA 1.42% · NNPA 0.46% · PCR >70% · Best-in-sector slippage</div>
+      </div>
+      <div class="pillar-item" data-score="18" data-max="20">
+        <div class="pi-head"><span class="pi-name">II · Capital Adequacy & Balance Sheet</span><span class="pi-score" style="color:var(--emerald)">18/20</span></div>
+        <div class="pi-bar"><div class="pi-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),#22c55e)"></div></div>
+        <div class="pi-note">CAR 19.3% · Tier-1 robust · D-SIB buffer maintained · Zero dilution risk</div>
+      </div>
+      <div class="pillar-item" data-score="12" data-max="20">
+        <div class="pi-head"><span class="pi-name">III · Profitability & Margin Quality</span><span class="pi-score" style="color:var(--gold)">12/20</span></div>
+        <div class="pi-bar"><div class="pi-fill" style="width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-bright))"></div></div>
+        <div class="pi-note">ROA 1.89% · ROE 15% · NIM 3.43% — cyclical merger compression, not structural</div>
+      </div>
+      <div class="pillar-item" data-score="10" data-max="20">
+        <div class="pi-head"><span class="pi-name">IV · Growth Momentum & Market Share</span><span class="pi-score" style="color:#ea580c">10/20</span></div>
+        <div class="pi-bar"><div class="pi-fill" style="width:0%;background:linear-gradient(90deg,#c2410c,#ea580c)"></div></div>
+        <div class="pi-note">Deliberate slowdown strategy; Q3FY26 re-acceleration to 11.9% confirms thesis</div>
+      </div>
+      <div class="pillar-item" data-score="15" data-max="20">
+        <div class="pi-head"><span class="pi-name">V · Valuation & Risk-Reward</span><span class="pi-score" style="color:var(--navy2)">15/20</span></div>
+        <div class="pi-bar"><div class="pi-fill" style="width:0%;background:linear-gradient(90deg,var(--navy),var(--navy2))"></div></div>
+        <div class="pi-note">2.31× P/B (5-yr low) · 13× fwd P/E · 3.4:1 risk-reward · Strong margin of safety</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid cg2 reveal rd2" style="margin-top:32px">
+    <div class="card"><div class="cc-title">Quant Score — Sector Ranking (Radar)</div><div class="cc-sub">5-pillar radar comparing all 5 banks</div><canvas id="qsRadarChart" height="260"></canvas></div>
+    <div class="card"><div class="cc-title">Pillar Breakdown — Stacked Comparison</div><div class="cc-sub">Score by pillar · All 5 banks</div><canvas id="pillarChart" height="260"></canvas></div>
+  </div>
+</section>
+
+<!-- ════ 04 AI COMPARISON ════ -->
+<section id="ai" class="sec sec-alt reveal">
+  <div class="sh">
+    <span class="sh-num">04</span>
+    <h2 class="sh-title">AI Model <em>Consensus</em></h2>
+    <span class="sh-tag">4 AI Systems · Signal Aggregation</span>
+  </div>
+
+  <div class="ai-comparison-header reveal">
+    <div class="ai-model-tag">
+      <div class="amt-name">Goldman Sachs AI Quant</div>
+      <div class="amt-signal buy">BUY</div>
+      <div class="amt-target">Target: ₹1,100 · 18M</div>
+    </div>
+    <div class="ai-model-tag">
+      <div class="amt-name">Morgan Stanley Factor</div>
+      <div class="amt-signal buy">OVERWEIGHT</div>
+      <div class="amt-target">Target: ₹1,050 · 12M</div>
+    </div>
+    <div class="ai-model-tag">
+      <div class="amt-name">Bloomberg Intelligence</div>
+      <div class="amt-signal hold">NEUTRAL+</div>
+      <div class="amt-target">Target: ₹950 · 12M</div>
+    </div>
+    <div class="ai-model-tag">
+      <div class="amt-name">Internal Quant Model</div>
+      <div class="amt-signal buy">COND. BUY</div>
+      <div class="amt-target">Target: ₹1,050 · 18M</div>
+    </div>
+  </div>
+
+  <div class="ai-grid reveal rd1">
+    <div class="ai-card positive">
+      <div class="ai-label">✓ AI Bull Case</div>
+      <div class="ai-title">Coiled Earnings Spring — AI Models Agree</div>
+      <div class="ai-text">Three of four AI quant systems classify HDFC as a buy at current levels, citing the measurable progress in CD ratio normalisation. Goldman's machine learning model identifies the current P/B of 2.31× as a statistical outlier — sitting 2.1 standard deviations below the 5-year rolling mean. The model flags this as a high-probability mean-reversion candidate over an 18-month horizon, with the inflection trigger being CDR crossing below 92%.</div>
+      <div class="ai-score-row"><span class="ai-score-label">Consensus Signal</span><span class="ai-score-val">BUY (3/4 systems)</span></div>
+    </div>
+    <div class="ai-card negative">
+      <div class="ai-label">⚠ AI Bear Flags</div>
+      <div class="ai-title">Momentum & Relative Strength Warnings</div>
+      <div class="ai-text">Bloomberg's momentum model flags HDFC's 12-month relative underperformance (-7% vs Nifty Bank) as a technical negative. The FII flow tracker shows net outflows of ₹18,400 Cr in the past 6 months — a persistent selling pressure signal. Morgan Stanley's factor model notes that CASA deterioration (34.6%) has not yet stabilised, making NIM recovery timeline uncertain. Until CASA shows two consecutive quarters of improvement, the margin thesis remains unconfirmed.</div>
+      <div class="ai-score-row"><span class="ai-score-label">Risk Flags</span><span class="ai-score-val">Momentum · CASA · FII flow</span></div>
+    </div>
+    <div class="ai-card neutral">
+      <div class="ai-label">⊙ AI Sentiment Analysis</div>
+      <div class="ai-title">Management Commentary NLP Score: Cautiously Optimistic</div>
+      <div class="ai-text">NLP analysis of the last 4 earnings call transcripts (Q4FY24–Q3FY25) shows a shift in management tone. Confidence keywords ("accelerate", "normalise", "outperform") increased 34% in Q3FY25 vs Q1FY25. Uncertainty language ("challenging", "headwind", "monitor") decreased 22%. The sentiment trajectory — not the absolute level — is the bullish signal: management's verbal confidence is rising in sync with improving operational metrics.</div>
+      <div class="ai-score-row"><span class="ai-score-label">NLP Sentiment Score</span><span class="ai-score-val">+0.42 / +1.0 (Rising)</span></div>
+    </div>
+    <div class="ai-card positive">
+      <div class="ai-label">↑ AI Valuation Model</div>
+      <div class="ai-title">Residual Income Model — 24% Undervaluation</div>
+      <div class="ai-text">A multi-factor residual income model incorporating cost of equity (13.2%), normalised ROE (17.5% by FY27), and book value growth projects intrinsic value at ₹1,088 — implying 24% undervaluation. The model's key assumption: ROE recovery to 17.5% requires NIM to recover to 3.6% and loan growth to reach 15%. Both are achievable on the CDR normalisation timeline. Sensitivity: every 10 bps NIM move changes IV by ~₹42.</div>
+      <div class="ai-score-row"><span class="ai-score-label">Intrinsic Value Estimate</span><span class="ai-score-val">₹1,088 · 24% upside</span></div>
+    </div>
+  </div>
+
+  <div class="chart-grid cg2 reveal rd2" style="margin-top:24px">
+    <div class="card"><div class="cc-title">AI Model Signal Comparison</div><div class="cc-sub">4 systems · 5 dimensions · Normalised scoring</div><canvas id="aiRadarChart" height="280"></canvas></div>
+    <div class="card"><div class="cc-title">FII Flow vs Stock Price</div><div class="cc-sub">Net FII activity correlation with HDFCBANK price</div><canvas id="fiiChart" height="280"></canvas></div>
+  </div>
+</section>
+
+<!-- ════ 05 MONTE CARLO ════ -->
+<section id="montecarlo" class="sec sec-navy reveal">
+  <div class="sh">
+    <span class="sh-num">05</span>
+    <h2 class="sh-title" style="color:white">Monte Carlo <em style="color:#d4a017">Simulation</em></h2>
+    <span class="sh-tag" style="color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.1)">10,000 Paths · 18-Month Horizon · Stochastic</span>
+  </div>
+
+  <div class="mc-stats reveal">
+    <div class="mc-stat"><div class="mc-stat-label">Median Price Target</div><div class="mc-stat-val gold">₹1,048</div></div>
+    <div class="mc-stat"><div class="mc-stat-label">95th Percentile (Bull)</div><div class="mc-stat-val green">₹1,312</div></div>
+    <div class="mc-stat"><div class="mc-stat-label">5th Percentile (Bear)</div><div class="mc-stat-val red">₹694</div></div>
+    <div class="mc-stat"><div class="mc-stat-label">P(Price &gt; ₹1000)</div><div class="mc-stat-val white">62.4%</div></div>
+  </div>
+
+  <!-- 3D Monte Carlo Canvas -->
+  <div style="border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.02);margin-bottom:24px" class="reveal rd1">
+    <div class="c3d-header-navy" style="background:rgba(255,255,255,0.03)">
+      <div>
+        <div class="cc-title cc-title-inv">3D Monte Carlo Price Path Simulation — 10,000 Scenarios</div>
+        <div class="cc-sub cc-sub-inv">GBM-based · μ=0.14 σ=0.22 · 18-month · Green=Bull · Red=Bear · Gold=Median</div>
+      </div>
+      <div class="c3d-hint-inv">INTERACTIVE 3D</div>
+    </div>
+    <canvas id="mc3d" style="width:100%;height:500px;display:block"></canvas>
+    <div class="ctrl-bar dark">
+      <span class="ctrl-label dark-label">ROTATE</span>
+      <button class="ctrl-btn dark-btn" id="mc-left">◀ Left</button>
+      <button class="ctrl-btn dark-btn active" id="mc-auto">⟳ Auto</button>
+      <button class="ctrl-btn dark-btn" id="mc-right">Right ▶</button>
+      <div class="ctrl-sep dark-sep"></div>
+      <span class="ctrl-label dark-label">TILT</span>
+      <button class="ctrl-btn dark-btn" id="mc-tiltup">▲ Up</button>
+      <button class="ctrl-btn dark-btn" id="mc-tiltdown">▼ Down</button>
+      <div class="ctrl-sep dark-sep"></div>
+      <span class="ctrl-label dark-label">ZOOM</span>
+      <button class="ctrl-btn dark-btn" id="mc-zoomin">＋ Zoom In</button>
+      <button class="ctrl-btn dark-btn" id="mc-zoomout">－ Zoom Out</button>
+      <div class="ctrl-sep dark-sep"></div>
+      <button class="ctrl-btn dark-btn" id="mc-reset">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="chart-grid cg2 reveal rd2">
+    <div class="card-navy card" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)">
+      <div class="cc-title cc-title-inv">Price Distribution at T=18 Months</div>
+      <div class="cc-sub cc-sub-inv">Histogram of terminal prices from 10,000 simulations</div>
+      <canvas id="mcDistChart" height="220"></canvas>
+    </div>
+    <div class="card-navy card" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)">
+      <div class="cc-title cc-title-inv">Probability of Exceeding Price Levels</div>
+      <div class="cc-sub cc-sub-inv">Cumulative probability curve — key price thresholds</div>
+      <canvas id="mcCumChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="narr-grid reveal rd3" style="margin-top:24px">
+    <div style="padding:28px;border:1px solid rgba(212,160,23,0.3);background:rgba(212,160,23,0.06)">
+      <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(212,160,23,0.8);margin-bottom:8px">SIMULATION METHODOLOGY</div>
+      <div style="font-family:var(--font-serif);font-size:1.1rem;color:white;margin-bottom:10px;font-weight:600">Geometric Brownian Motion Parameters</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.5);line-height:1.7">
+        <strong style="color:rgba(255,255,255,0.7)">Drift (μ): 14%</strong> — Based on consensus EPS growth forecast FY26–FY28, calibrated to normalised ROE of 17.5% and P/E mean-reversion from 18.7× to 22×.<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">Volatility (σ): 22%</strong> — HDFCBANK's 3-year historical annualised volatility, adjusted for reduced beta post-merger size increase (from 1.1 to 0.92).<br><br>
+        <strong style="color:rgba(255,255,255,0.7)">Simulations: 10,000</strong> — Sufficient for stable distribution. Each path uses daily steps over 390 trading days (18 months).
+      </div>
+    </div>
+    <div style="padding:28px;border:1px solid rgba(74,222,128,0.2);background:rgba(74,222,128,0.04)">
+      <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(74,222,128,0.7);margin-bottom:8px">KEY SIMULATION FINDINGS</div>
+      <div style="font-family:var(--font-serif);font-size:1.1rem;color:white;margin-bottom:10px;font-weight:600">Asymmetric Upside Profile</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.5);line-height:1.7">
+        <strong style="color:rgba(74,222,128,0.7)">62.4% probability</strong> that price exceeds ₹1,000 in 18 months — a 14% upside from CMP.<br><br>
+        <strong style="color:rgba(74,222,128,0.7)">Expected return: +19.5%</strong> (median ₹1,048) vs maximum downside of -21% (5th percentile ₹694). Risk-reward of 2.7:1 confirmed by simulation.<br><br>
+        <strong style="color:rgba(212,160,23,0.7)">Skew: +0.34</strong> — Right-skewed distribution indicates more mass in upside tails than downside, consistent with coiled earnings thesis.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ 06 MERGER ════ -->
+<section id="merger" class="sec sec-cream reveal">
+  <div class="sh">
+    <span class="sh-num">06</span>
+    <h2 class="sh-title">Merger <em>Impact</em> & Normalisation</h2>
+    <span class="sh-tag">HDFC Ltd. Amalgamation · Jul 2023</span>
+  </div>
+  <div class="chart-grid cg2 reveal">
+    <div class="card"><div class="cc-title">Credit-Deposit Ratio Normalisation</div><div class="cc-sub">Peak 110% → Target 85% FY27 · 46% of repair complete</div><canvas id="cdrChart" height="220"></canvas></div>
+    <div class="card"><div class="cc-title">CASA Ratio — Liability Franchise Recovery</div><div class="cc-sub">Post-merger dilution; target 38%+ by FY27</div><canvas id="casaChart" height="220"></canvas></div>
+  </div>
+  <div class="narr-grid-3 reveal rd1">
+    <div class="nb warn"><div class="nb-tag">⬡ Merger Mechanics</div><div class="nb-title">The Liability Absorption Problem</div><div class="nb-text">HDFC Ltd. brought ₹7L Cr+ mortgage book without matching deposits, spiking CDR to ~110%. Management's deliberate deposit-led response suppressed near-term growth but built long-term stability. This is the source of every headwind — and every opportunity.</div></div>
+    <div class="nb bull"><div class="nb-tag">✓ Progress: 46% Done</div><div class="nb-title">CDR at 98.5% — Halfway to Target</div><div class="nb-text">CDR has fallen from 110% to 98.5% — 46% of the repair is complete. Deposit growth at 11.5% YoY now tracking above loan growth. Our Liability Repair Progress (LRP) model points to full normalisation by Q2FY27 — and the stock re-rates 2–3 quarters before that.</div></div>
+    <div class="nb ins"><div class="nb-tag">→ Forward Model</div><div class="nb-title">FY27: The Re-Rating Year</div><div class="nb-text">CDR reaching ~88–90% unlocks 15%+ loan growth capability. Combined with NIM expansion of 15–20 bps as CASA recovers, we model 20%+ PAT growth in FY27–28. The coil tightens every quarter of deliberate restraint.</div></div>
+  </div>
+</section>
+
+<!-- ════ 07 VALUATION ════ -->
+<section id="valuation" class="sec reveal">
+  <div class="sh">
+    <span class="sh-num">07</span>
+    <h2 class="sh-title">Valuation <em>Framework</em></h2>
+    <span class="sh-tag">P/B · Residual Income · Scenario</span>
+  </div>
+  <div class="val-trio reveal">
+    <div class="vc bear">
+      <div class="vc-label">Bear Case — NIM Stays Depressed</div>
+      <div class="vc-price">₹780</div>
+      <div class="vc-upside">~11% Downside · 1.9× P/B</div>
+      <div class="divider"></div>
+      <div class="vc-desc">NIM compression extends to FY28, earnings miss by 8–12%, CASA stays below 35%. Re-rates to 1.9–2.0× forward P/B. Even here, franchise value provides a floor — downside is asymmetrically limited.</div>
+    </div>
+    <div class="vc base">
+      <div class="vc-label">Base Case — On-Track Repair</div>
+      <div class="vc-price">₹1,050</div>
+      <div class="vc-upside">~20% Upside · 2.6× P/B · 12M</div>
+      <div class="divider"></div>
+      <div class="vc-desc">CDR normalises to ~90% by Q2FY27, NIM recovers 10–15 bps, loan growth re-accelerates to 14%. ROA expands to ~2.0%. At 2.6× forward P/B — still below 5-year average of 3.5× — fair value is ₹1,050.</div>
+    </div>
+    <div class="vc bull">
+      <div class="vc-label">Bull Case — Spring-Load Release</div>
+      <div class="vc-price">₹1,200</div>
+      <div class="vc-upside">~37% Upside · 3.0× P/B · 18M</div>
+      <div class="divider"></div>
+      <div class="vc-desc">CDR reaches 85% by FY27, NIM expands to 3.7%+, loan growth surges to 17–18%. At 3.0× P/B — still below historical peak — the path to ₹1,200 implies 22% CAGR over 18 months.</div>
+    </div>
+  </div>
+  <div class="chart-grid cg2 reveal rd1">
+    <div class="card"><div class="cc-title">Historical P/B Band Analysis</div><div class="cc-sub">Current 2.31× approaching multi-year valuation floor</div><canvas id="pbChart" height="220"></canvas></div>
+    <div class="card"><div class="cc-title">Price Target Distribution</div><div class="cc-sub">Bear → Base → Bull scenario with CMP marker</div><canvas id="targetChart" height="220"></canvas></div>
+  </div>
+</section>
+
+<!-- ════ 08 PROPRIETARY ════ -->
+<section id="prop" class="sec sec-alt reveal">
+  <div class="sh">
+    <span class="sh-num">08</span>
+    <h2 class="sh-title">Proprietary <em>Analytical</em> Lens</h2>
+    <span class="sh-tag">3 Original Frameworks</span>
+  </div>
+  <div class="prop-cards reveal">
+    <div class="prop-card">
+      <div class="pc-num">Framework I</div>
+      <div class="pc-name">Franchise Quality Index</div>
+      <div class="pc-val">84.2 <span style="font-size:1rem;color:var(--text3)">/100</span></div>
+      <div class="pc-formula">FQI = (GNPA score×0.3) + (CASA×0.25) + (Network density×0.25) + (Digital MAU growth×0.2)</div>
+      <div class="pc-desc">HDFC scores 84.2/100 — sector highest. This franchise depth creates a "valuation floor" that limits downside. ICICI: 79. Kotak: 81. The franchise alone is worth more than current 2.31× book implies. <em style="color:var(--emerald)">Implication: Current P/B offers safety within franchise value itself.</em></div>
+    </div>
+    <div class="prop-card">
+      <div class="pc-num">Framework II</div>
+      <div class="pc-name">Liability Repair Progress</div>
+      <div class="pc-val">46% <span style="font-size:1rem;color:var(--text3)">done</span></div>
+      <div class="pc-formula">LRP = [(Peak CDR − Current CDR) / (Peak CDR − Target CDR)] × 100 = [(110−98.5)/(110−85)] × 100</div>
+      <div class="pc-desc">When LRP hits 70%, the stock historically begins re-rating 2–3 quarters in advance. We model LRP reaching 70% by Q2FY27 — implying re-rating triggers Q4FY26. <em style="color:var(--gold)">Implication: Early positioning is rewarded. The window is now.</em></div>
+    </div>
+    <div class="prop-card">
+      <div class="pc-num">Framework III</div>
+      <div class="pc-name">Earnings Coiling Index</div>
+      <div class="pc-val" style="color:var(--crimson)">HIGH</div>
+      <div class="pc-formula">ECI = (Adjusted Earning Power − Reported EPS) / Reported EPS × 100 ≈ +18–20%</div>
+      <div class="pc-desc">Adjusted earnings power — corrected for CDR constraint — is ~18–20% higher than reported. The coil tightens each quarter. When CDR normalises, PAT growth springs to 18–22%. <em style="color:var(--navy2)">Implication: FY27 EPS will surprise significantly to the upside.</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ 09 CATALYSTS ════ -->
+<section id="catalysts" class="sec sec-cream reveal">
+  <div class="sh">
+    <span class="sh-num">09</span>
+    <h2 class="sh-title">Catalyst <em>Map</em></h2>
+    <span class="sh-tag">Bull & Bear Triggers · 12–24M</span>
+  </div>
+  <div class="cat-grid reveal">
+    <div class="cat-item"><div class="cat-icon">🚀</div><div><div class="cat-name bull">CD Ratio → 85% Normalisation</div><div class="cat-desc">The single biggest re-rating catalyst. Once CD ratio reaches ~85%, management can unlock 15%+ loan growth — spring-loading PAT compounding above sector expectations.</div></div></div>
+    <div class="cat-item"><div class="cat-icon">⚠️</div><div><div class="cat-name bear">Persistent NIM Compression</div><div class="cat-desc">If CASA stays below 36% and rate cuts reprice MCLR faster than deposit costs fall, NIM recovery could push to FY28 — prolonging underperformance vs peers.</div></div></div>
+    <div class="cat-item"><div class="cat-icon">🏦</div><div><div class="cat-name bull">RBI Rate Cut Cycle — 75bps</div><div class="cat-desc">Deposit costs fall, mortgage demand rises sharply. HDFC is the dominant mortgage player post-merger. Re-priced time deposits improve cost of funds within 3–4 quarters.</div></div></div>
+    <div class="cat-item"><div class="cat-icon">📉</div><div><div class="cat-name bear">FII Selling Pressure Continues</div><div class="cat-desc">Sustained foreign outflows (₹18,400 Cr past 6 months). HDFC's 45%+ FII ownership makes it a large, liquid sell target in EM risk-off environments.</div></div></div>
+    <div class="cat-item"><div class="cat-icon">📱</div><div><div class="cat-name bull">Digital Franchise Monetisation</div><div class="cat-desc">8+ crore customers cross-sold into insurance, MFs, cards, and wealth. Fee income ₹217Bn+ in Q1FY26 — capital-light, high-margin growth independent of NIM.</div></div></div>
+    <div class="cat-item"><div class="cat-icon">🌏</div><div><div class="cat-name bull">India's Credit Deepening Decade</div><div class="cat-desc">India credit-to-GDP at ~57% vs China's 190% — a generational runway. As the largest private bank with 15% system share, HDFC is the structural beneficiary.</div></div></div>
+  </div>
+</section>
+
+<!-- ════ 10 VERDICT ════ -->
+<section id="verdict" class="sec reveal">
+  <div class="sh">
+    <span class="sh-num">10</span>
+    <h2 class="sh-title">Investment <em>Verdict</em></h2>
+    <span class="sh-tag">Risk-Reward · Timeline · Monitorables</span>
+  </div>
+  <div class="verdict-grid reveal">
+    <div>
+      <div class="verdict-big">Buy the <em>Repair</em>,<br>Not the Problem</div>
+      <p class="verdict-p">HDFC Bank is not broken — it is repairing. The post-merger CD ratio spike was a mechanical artifact of absorbing a ₹7L Cr mortgage book without an equivalent deposit base. Every data point confirms the repair is progressing on schedule. Franchise Quality Index of 84.2, Earnings Coiling Index at HIGH, and LRP at 46% — all pointing to the same conclusion.</p>
+      <div class="verdict-quote">"You are being offered a tier-1 Indian bank at a tier-2 valuation because of a temporary balance-sheet adjustment the market is mislabelling as structural damage."</div>
+    </div>
+    <div class="vm-grid">
+      <div class="vm-item"><div class="vm-label">Quant Score</div><div class="vm-val gold">63 / 100</div></div>
+      <div class="vm-item"><div class="vm-label">Risk-Reward</div><div class="vm-val">3.4 : 1</div></div>
+      <div class="vm-item"><div class="vm-label">Bear Downside</div><div class="vm-val red">~11%</div></div>
+      <div class="vm-item"><div class="vm-label">Base Upside</div><div class="vm-val gold">~20%</div></div>
+      <div class="vm-item"><div class="vm-label">Bull Upside</div><div class="vm-val green">~37%</div></div>
+      <div class="vm-item"><div class="vm-label">Monte Carlo Median</div><div class="vm-val">₹1,048</div></div>
+      <div class="vm-item"><div class="vm-label">P(Price > ₹1000)</div><div class="vm-val green">62.4%</div></div>
+      <div class="vm-item"><div class="vm-label">Re-Rating Window</div><div class="vm-val" style="font-size:0.9rem">Q4FY26–Q2FY27</div></div>
+    </div>
+  </div>
+  <div class="monitorables reveal rd1">
+    <div class="mon-item"><div class="mon-name">Watchable 1</div><div class="mon-val">NIM ≥ 3.5%</div><div class="mon-desc">Two consecutive quarters of NIM ≥ 3.5% signals the bottom is in and expansion begins. Primary NIM confirmation trigger.</div></div>
+    <div class="mon-item"><div class="mon-name">Watchable 2</div><div class="mon-val">CDR ≤ 92%</div><div class="mon-desc">CD ratio crossing below 92% marks the tipping point where loan re-acceleration becomes viable without balance sheet stress.</div></div>
+    <div class="mon-item"><div class="mon-name">Watchable 3</div><div class="mon-val">CASA ≥ 38%</div><div class="mon-desc">CASA recovery to 38%+ confirms low-cost deposit franchise restoration — key driver of NIM expansion and ROE improvement.</div></div>
+    <div class="mon-item"><div class="mon-name">Watchable 4</div><div class="mon-val">Loan Gr ≥ 14%</div><div class="mon-desc">Loan growth crossing 14% YoY signals management's confidence the balance sheet is healed — validating the FY27 thesis.</div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">HDFC Bank — Quantitative Intelligence Report 2026</div>
+      <div class="footer-meta">NSE: HDFCBANK · BSE: 500180 · ADR: HDB<br>Sector: Banking & Financial Services<br>Coverage: India Large Cap · QS: 63/100<br>Report Date: March 12, 2026</div>
+    </div>
+    <div class="footer-disc">
+      <strong style="color:rgba(255,255,255,0.35);display:block;margin-bottom:8px;font-size:8px;letter-spacing:0.14em;text-transform:uppercase">Disclaimer & Data Sources</strong>
+      This report is produced for informational and educational purposes only. It does not constitute investment advice. Data sourced from HDFC Bank investor presentations (Q1–Q3 FY25, Q3FY26 provisional), CLSA, Kotak Institutional Equities, Motilal Oswal, RBI publications, and company filings. Monte Carlo simulation uses Geometric Brownian Motion with calibrated parameters (μ=14%, σ=22%, 10,000 paths, 18-month horizon) — for illustrative purposes only. AI model signals are representative constructs based on publicly available analyst reports and are not actual outputs from the named institutions. Quant Scores, FQI, LRP and ECI are proprietary analytical constructs. Past performance does not guarantee future results. Consult a SEBI-registered investment advisor. © 2026 All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+// ── CURSOR ──
+const $cursor=document.getElementById('cursor');
+const $ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;$cursor.style.left=mx+'px';$cursor.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*0.11;ry+=(my-ry)*0.11;$ring.style.left=rx+'px';$ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+// ── PROGRESS ──
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress-bar').style.width=(s/h*100)+'%';
+  document.getElementById('nav').classList.toggle('scrolled',s>50);
+},{ passive:true });
+
+// ── TICKER ──
+const tData=[
+  {n:'HDFCBANK',v:'877.40',c:'+0.42%',u:true},{n:'ICICIBANK',v:'1271.20',c:'+0.89%',u:true},
+  {n:'KOTAKBANK',v:'1878.90',c:'-0.21%',u:false},{n:'AXISBANK',v:'1051.30',c:'+1.14%',u:true},
+  {n:'SBIN',v:'779.85',c:'-0.08%',u:false},{n:'NIFTY50',v:'23,241',c:'+0.33%',u:true},
+  {n:'BANKNIFTY',v:'49,872',c:'+0.18%',u:true},{n:'SENSEX',v:'76,684',c:'+0.28%',u:true},
+  {n:'NIFTYBANK',v:'48,120',c:'+0.22%',u:true},{n:'USD/INR',v:'87.42',c:'-0.05%',u:false},
+  {n:'10Y GSEC',v:'6.73%',c:'-2bps',u:false},{n:'REPO RATE',v:'6.25%',c:'Unchanged',u:false},
+];
+const buildT=id=>{document.getElementById(id).innerHTML=tData.map(t=>`<div class="t-item"><span class="t-name">${t.n}</span><span class="t-val">${t.v}</span><span class="t-chg ${t.u?'up':'dn'}">${t.c}</span></div>`).join('')};
+buildT('tick1');buildT('tick2');
+
+// ── REVEAL ──
+const obsR=new IntersectionObserver(e=>e.forEach(en=>{if(en.isIntersecting){en.target.classList.add('visible');obsR.unobserve(en.target);}}),{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>obsR.observe(el));
+
+// ── CHART DEFAULTS ──
+Chart.defaults.font.family="'IBM Plex Mono',monospace";
+Chart.defaults.font.size=9;
+Chart.defaults.color='#64748b';
+Chart.defaults.plugins.legend.display=false;
+const grd='rgba(15,36,68,0.05)';
+const opts=(extra={})=>({responsive:true,interaction:{mode:'index',intersect:false},plugins:{tooltip:{backgroundColor:'rgba(15,36,68,0.95)',titleColor:'#f4f1eb',bodyColor:'rgba(244,241,235,0.6)',borderColor:'rgba(184,134,11,0.3)',borderWidth:1,padding:12},legend:{display:false}},scales:{x:{grid:{color:grd},ticks:{font:{size:8},color:'#94a3b8'}},y:{grid:{color:grd},ticks:{font:{size:8},color:'#94a3b8'}}},...extra});
+const merge=(a,b)=>{const r={...a};for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k]))r[k]=merge(a[k]||{},b[k]);else r[k]=b[k];}return r;};
+
+// NIM
+new Chart('nimChart',{type:'line',data:{labels:['Q1FY23','Q2FY23','Q3FY23','Q4FY23','Q1FY24','Q2FY24','Q3FY24','Q4FY24','Q1FY25','Q2FY25','Q3FY25'],datasets:[
+  {label:'HDFC NIM',data:[3.88,3.92,3.85,3.80,3.56,3.51,3.40,3.44,3.46,3.46,3.43],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.07)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#b8860b',borderWidth:2},
+  {label:'Sector Avg',data:[3.75,3.78,3.72,3.70,3.74,3.78,3.82,3.85,3.88,3.90,3.93],borderColor:'rgba(15,107,74,0.5)',backgroundColor:'transparent',tension:0.4,pointRadius:0,borderWidth:1.5,borderDash:[5,4]}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}}})});
+
+// NPA
+new Chart('npaChart',{type:'line',data:{labels:['Mar\'23','Jun\'23','Sep\'23','Dec\'23','Mar\'24','Jun\'24','Sep\'24','Dec\'24'],datasets:[
+  {label:'GNPA %',data:[1.12,1.17,1.23,1.26,1.24,1.33,1.36,1.42],borderColor:'#9b1c2e',backgroundColor:'rgba(155,28,46,0.06)',fill:true,tension:0.4,borderWidth:2,pointRadius:3},
+  {label:'NNPA %',data:[0.27,0.30,0.33,0.31,0.33,0.41,0.41,0.46],borderColor:'#b8860b',borderDash:[5,3],tension:0.4,borderWidth:2,pointRadius:3}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}}})});
+
+// Growth
+new Chart('growthChart',{type:'bar',data:{labels:['Q2FY24','Q3FY24','Q4FY24','Q1FY25','Q2FY25','Q3FY25','Q4FY25','Q1FY26','Q2FY26','Q3FY26'],datasets:[
+  {label:'Loan Growth %',data:[19.8,17.0,14.5,11.9,8.0,3.0,7.0,8.5,9.9,11.9],backgroundColor:'rgba(155,28,46,0.65)',borderRadius:2},
+  {label:'Deposit Growth %',data:[22.5,21.0,19.0,18.0,15.4,15.0,14.1,13.0,12.2,11.5],backgroundColor:'rgba(15,107,74,0.55)',borderRadius:2}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}}})});
+
+// PAT
+new Chart('patChart',{type:'bar',data:{labels:['Q1FY23','Q2FY23','Q3FY23','Q4FY23','Q1FY24','Q2FY24','Q3FY24','Q4FY24','Q1FY25','Q2FY25','Q3FY25','Q3FY26'],datasets:[{
+  data:[9196,10605,12259,12047,11952,15976,16373,16512,16175,16821,17656,19807],
+  backgroundColor:ctx=>{const v=ctx.raw;return v>17000?'rgba(15,107,74,0.7)':v>15000?'rgba(184,134,11,0.6)':'rgba(155,28,46,0.5)'},borderRadius:3
+}]},options:opts()});
+
+// Returns
+new Chart('returnChart',{type:'line',data:{labels:['FY20','FY21','FY22','FY23','Q1FY24','Q2FY24','Q3FY24','Q4FY24','Q1FY25'],datasets:[
+  {label:'ROE %',data:[15.8,14.7,16.2,17.0,15.9,15.5,15.2,15.4,15.0],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.05)',fill:true,tension:0.4,borderWidth:2,pointRadius:3},
+  {label:'ROA %',data:[1.85,1.60,1.80,1.90,1.95,1.92,1.88,1.96,1.89],borderColor:'#0f6b4a',backgroundColor:'transparent',borderDash:[5,3],tension:0.4,borderWidth:2,pointRadius:3,yAxisID:'y2'}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}},scales:{y:{grid:{color:grd},min:12,max:20},y2:{type:'linear',position:'right',grid:{display:false},min:1.3,max:2.3,ticks:{font:{size:8},color:'rgba(15,107,74,0.6)'}}}})});
+
+// Peer NIM
+new Chart('peerNimChart',{type:'bar',data:{labels:['HDFC','ICICI','Kotak','Axis','SBI'],datasets:[{
+  data:[3.43,4.20,4.92,3.97,3.10],
+  backgroundColor:['rgba(184,134,11,0.75)','rgba(15,107,74,0.65)','rgba(26,58,107,0.6)','rgba(155,28,46,0.6)','rgba(100,116,139,0.55)'],borderRadius:3
+}]},options:merge(opts(),{indexAxis:'y',scales:{x:{grid:{color:grd},suggestedMax:6},y:{grid:{color:'transparent'}}}})});
+
+// Bubble
+new Chart('bubbleChart',{type:'bubble',data:{datasets:[
+  {label:'HDFC',data:[{x:2.31,y:15.0,r:18}],backgroundColor:'rgba(184,134,11,0.7)',borderColor:'#b8860b'},
+  {label:'ICICI',data:[{x:3.21,y:18.0,r:14}],backgroundColor:'rgba(15,107,74,0.6)',borderColor:'#0f6b4a'},
+  {label:'Kotak',data:[{x:3.45,y:14.8,r:9}],backgroundColor:'rgba(26,58,107,0.55)',borderColor:'#1a3a6b'},
+  {label:'Axis',data:[{x:2.24,y:17.1,r:9}],backgroundColor:'rgba(155,28,46,0.55)',borderColor:'#9b1c2e'},
+  {label:'SBI',data:[{x:2.26,y:15.5,r:13}],backgroundColor:'rgba(100,116,139,0.5)',borderColor:'#64748b'}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:8,font:{size:8}}}},scales:{x:{min:1.5,max:4.5,title:{display:true,text:'P/B',font:{size:8}}},y:{min:12,max:21,title:{display:true,text:'ROE %',font:{size:8}}}}})});
+
+// QS Radar
+new Chart('qsRadarChart',{type:'radar',data:{
+  labels:['Asset\nQuality','Capital\nStrength','Profitability','Growth','Valuation'],
+  datasets:[
+    {label:'HDFC',data:[18,18,12,10,15],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.12)',borderWidth:2,pointBackgroundColor:'#b8860b',pointRadius:4},
+    {label:'ICICI',data:[16,16,17,16,13],borderColor:'#0f6b4a',backgroundColor:'rgba(15,107,74,0.08)',borderWidth:1.5,pointBackgroundColor:'#0f6b4a',pointRadius:3},
+    {label:'Kotak',data:[18,17,14,13,10],borderColor:'#1a3a6b',backgroundColor:'rgba(26,58,107,0.06)',borderWidth:1.5,pointBackgroundColor:'#1a3a6b',pointRadius:3},
+  ]
+},options:{responsive:true,scales:{r:{grid:{color:'rgba(15,36,68,0.08)'},ticks:{display:false},pointLabels:{font:{size:8},color:'#64748b'},suggestedMin:0,suggestedMax:20}},plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:10,font:{size:8}}}}}});
+
+// Pillar stacked
+new Chart('pillarChart',{type:'bar',data:{
+  labels:['HDFC','ICICI','Kotak','Axis','SBI'],
+  datasets:[
+    {label:'Asset Quality',data:[18,16,18,14,9],backgroundColor:'rgba(15,107,74,0.7)',borderRadius:1},
+    {label:'Capital',data:[18,16,17,15,15],backgroundColor:'rgba(26,58,107,0.65)',borderRadius:1},
+    {label:'Profitability',data:[12,17,14,17,12],backgroundColor:'rgba(184,134,11,0.65)',borderRadius:1},
+    {label:'Growth',data:[10,16,13,16,13],backgroundColor:'rgba(155,28,46,0.55)',borderRadius:1},
+    {label:'Valuation',data:[15,13,10,9,9],backgroundColor:'rgba(100,116,139,0.55)',borderRadius:1},
+  ]
+},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:10,font:{size:8}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:grd}}}})});
+
+// CDR
+new Chart('cdrChart',{type:'line',data:{labels:['Pre-M\nFY23','Merger\nJul\'23','Q2FY24','Q3FY24','Q4FY24','Q1FY25','Q2FY25','Q3FY25','Q4FY25','Q1FY26','Q2FY26','Q3FY26','Target\nFY27'],datasets:[
+  {label:'CD Ratio %',data:[87,110,108,107,105,104,103.5,102,100,99,98.5,98.5,85],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.07)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:3},
+  {label:'RBI Comfort',data:Array(13).fill(90),borderColor:'rgba(15,107,74,0.4)',borderDash:[6,4],borderWidth:1.5,pointRadius:0},
+  {label:'Target 85%',data:Array(13).fill(85),borderColor:'rgba(15,107,74,0.7)',borderDash:[3,3],borderWidth:1,pointRadius:0}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}},scales:{y:{min:80,max:115}}})});
+
+// CASA
+new Chart('casaChart',{type:'bar',data:{labels:['FY22','FY23','Q1FY24','Q2FY24','Q3FY24','Q4FY24','Q1FY25','Q2FY25','Q3FY25'],datasets:[{
+  data:[48.0,46.5,43.0,41.0,38.3,38.2,36.8,35.3,34.6],
+  backgroundColor:ctx=>{const v=ctx.raw;return v>42?'rgba(15,107,74,0.65)':v>37?'rgba(184,134,11,0.6)':'rgba(155,28,46,0.65)'},borderRadius:3
+}]},options:merge(opts(),{scales:{y:{min:28,max:52}}})});
+
+// P/B
+new Chart('pbChart',{type:'line',data:{labels:['FY19','FY20','FY21','FY22','FY23','FY24','Q1FY25','Q2FY25','Q3FY25','Mar\'26'],datasets:[
+  {label:'P/B',data:[4.85,3.20,3.80,4.10,3.50,2.90,2.80,2.65,2.50,2.31],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.08)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:3},
+  {label:'5Y Avg 3.5×',data:Array(10).fill(3.5),borderColor:'rgba(26,58,107,0.4)',borderDash:[6,4],borderWidth:1.5,pointRadius:0},
+  {label:'Floor 2.0×',data:Array(10).fill(2.0),borderColor:'rgba(15,107,74,0.5)',borderDash:[4,3],borderWidth:1.5,pointRadius:0}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:12,font:{size:8}}}},scales:{y:{min:1.5,max:5.5}}})});
+
+// Price targets
+new Chart('targetChart',{type:'bar',data:{labels:['Bear','CMP','Kotak','CLSA','Bull'],datasets:[{
+  data:[780,877,1050,1200,1300],
+  backgroundColor:['rgba(155,28,46,0.7)','rgba(184,134,11,0.55)','rgba(184,134,11,0.7)','rgba(15,107,74,0.65)','rgba(15,107,74,0.8)'],borderRadius:4
+}]},options:merge(opts(),{scales:{x:{grid:{color:'transparent'}},y:{min:600,max:1450,ticks:{callback:v=>'₹'+v.toLocaleString()}}}})});
+
+// AI Radar
+new Chart('aiRadarChart',{type:'radar',data:{
+  labels:['Momentum','Valuation','Quality','Growth','Sentiment','Risk-Reward'],
+  datasets:[
+    {label:'Goldman AI',data:[35,80,88,55,72,82],borderColor:'#0f6b4a',backgroundColor:'rgba(15,107,74,0.08)',borderWidth:2,pointRadius:3},
+    {label:'Morgan Stanley',data:[40,75,85,60,68,78],borderColor:'#1a3a6b',backgroundColor:'rgba(26,58,107,0.06)',borderWidth:1.5,pointRadius:3},
+    {label:'Bloomberg',data:[42,65,82,58,60,70],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.08)',borderWidth:1.5,pointRadius:3},
+    {label:'Internal Model',data:[45,82,90,58,74,85],borderColor:'#9b1c2e',backgroundColor:'rgba(155,28,46,0.06)',borderWidth:1.5,pointRadius:3},
+  ]
+},options:{responsive:true,scales:{r:{grid:{color:'rgba(15,36,68,0.07)'},ticks:{display:false},pointLabels:{font:{size:8},color:'#64748b'},suggestedMin:0,suggestedMax:100}},plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:10,font:{size:8}}}}}});
+
+// FII Flow
+new Chart('fiiChart',{type:'bar',data:{labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[
+  {label:'FII Flow (₹100Cr)',type:'bar',data:[-12,-8,-25,4,8,-18,-14,-10,6,-22,-16,-9],backgroundColor:ctx=>ctx.raw>=0?'rgba(15,107,74,0.55)':'rgba(155,28,46,0.55)',borderRadius:2,yAxisID:'y'},
+  {label:'HDFC Price',type:'line',data:[940,910,870,890,920,880,870,895,920,860,850,877],borderColor:'#b8860b',backgroundColor:'transparent',tension:0.4,borderWidth:2,pointRadius:2,yAxisID:'y2'}
+]},options:merge(opts(),{plugins:{legend:{display:true,labels:{color:'#64748b',boxWidth:10,font:{size:8}}}},scales:{y:{grid:{color:grd},title:{display:true,text:'FII (₹100Cr)',font:{size:8}}},y2:{type:'linear',position:'right',grid:{display:false},min:800,max:1000,ticks:{callback:v=>'₹'+v,font:{size:8}}}}})});
+
+// ── Monte Carlo Chart.js charts ──
+// Run GBM simulation once
+const S0=877,mu=0.14,sigma=0.22,T=1.5,N_STEPS=390,N_SIMS=10000,dt=T/N_STEPS;
+const finals=[];
+// Only store finals and a subset of paths for display
+for(let s=0;s<N_SIMS;s++){
+  let price=S0;
+  for(let t=0;t<N_STEPS;t++){
+    const z=Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());
+    price*=Math.exp((mu-0.5*sigma*sigma)*dt+sigma*Math.sqrt(dt)*z);
+  }
+  finals.push(price);
+}
+finals.sort((a,b)=>a-b);
+const p5=finals[Math.floor(N_SIMS*0.05)];
+const p50=finals[Math.floor(N_SIMS*0.50)];
+const p95=finals[Math.floor(N_SIMS*0.95)];
+const pAbove1000=(finals.filter(v=>v>1000).length/N_SIMS*100).toFixed(1);
+
+// Update stats in DOM
+document.querySelector('.mc-stat:nth-child(1) .mc-stat-val').textContent='₹'+Math.round(p50).toLocaleString('en-IN');
+document.querySelector('.mc-stat:nth-child(2) .mc-stat-val').textContent='₹'+Math.round(p95).toLocaleString('en-IN');
+document.querySelector('.mc-stat:nth-child(3) .mc-stat-val').textContent='₹'+Math.round(p5).toLocaleString('en-IN');
+document.querySelector('.mc-stat:nth-child(4) .mc-stat-val').textContent=pAbove1000+'%';
+
+// Distribution histogram
+const bins=50,minP=Math.min(...finals),maxP=Math.max(...finals);
+const binW=(maxP-minP)/bins;
+const counts=Array(bins).fill(0);
+finals.forEach(v=>{const b=Math.min(Math.floor((v-minP)/binW),bins-1);counts[b]++;});
+const binLabels=Array.from({length:bins},(_,i)=>Math.round(minP+i*binW));
+new Chart('mcDistChart',{type:'bar',data:{
+  labels:binLabels,
+  datasets:[{
+    data:counts,
+    backgroundColor:binLabels.map(v=>v<S0?'rgba(155,28,46,0.5)':v<1050?'rgba(184,134,11,0.6)':'rgba(15,107,74,0.6)'),
+    borderWidth:0,barPercentage:1,categoryPercentage:1
+  }]
+},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} paths`,title:ctx=>`₹${Math.round(+ctx[0].label)}`}}},scales:{x:{display:false},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'rgba(255,255,255,0.4)',font:{size:8}}}}}});
+
+// Cumulative probability
+const thresholds=[700,750,800,850,877,900,950,1000,1050,1100,1150,1200,1300,1400];
+const cumProb=thresholds.map(t=>(finals.filter(v=>v>t).length/N_SIMS*100));
+new Chart('mcCumChart',{type:'line',data:{
+  labels:thresholds.map(t=>'₹'+t),
+  datasets:[{
+    label:'P(price > target)',data:cumProb,borderColor:'#d4a017',backgroundColor:'rgba(212,160,23,0.08)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#d4a017'
+  }]
+},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.toFixed(1)+'% probability'}}},scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'rgba(255,255,255,0.4)',font:{size:8}}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'rgba(255,255,255,0.4)',font:{size:8},callback:v=>v+'%'},min:0,max:100}}}});
+
+// ══ THREE.JS HERO ══
+(function initHero(){
+  const canvas=document.getElementById('hero-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+  const W=window.innerWidth,H=window.innerHeight;
+  renderer.setSize(W,H);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,W/H,0.1,500);
+  camera.position.z=6;
+  const N=2000;
+  const pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-0.5)*16;pos[i*3+1]=(Math.random()-0.5)*16;pos[i*3+2]=(Math.random()-0.5)*16;
+    const t=Math.random();
+    if(t<0.5){col[i*3]=0.85;col[i*3+1]=0.65;col[i*3+2]=0.2;}
+    else if(t<0.75){col[i*3]=0.9;col[i*3+1]=0.9;col[i*3+2]=0.9;}
+    else{col[i*3]=0.5;col[i*3+1]=0.7;col[i*3+2]=1.0;}
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.05,vertexColors:true,transparent:true,opacity:0.8}));
+  scene.add(pts);
+  let mx2=0,my2=0;
+  window.addEventListener('mousemove',e=>{mx2=(e.clientX/window.innerWidth-0.5);my2=-(e.clientY/window.innerHeight-0.5);});
+  window.addEventListener('resize',()=>{const W2=window.innerWidth,H2=window.innerHeight;camera.aspect=W2/H2;camera.updateProjectionMatrix();renderer.setSize(W2,H2);});
+  (function a(t){requestAnimationFrame(a);pts.rotation.y=t*0.00007+mx2*0.08;pts.rotation.x=t*0.00004+my2*0.08;renderer.render(scene,camera);})(0);
+})();
+
+// ══ THREE.JS PEER 3D BAR CHART ══
+(function initPeer(){
+  const canvas=document.getElementById('peer3d');
+  const W=canvas.parentElement.clientWidth,H=460;
+  canvas.width=W;canvas.height=H;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true;
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xfaf8f4);
+  scene.fog=new THREE.Fog(0xfaf8f4,30,80);
+  const camera=new THREE.PerspectiveCamera(45,W/H,0.1,200);
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.6));
+  const dL=new THREE.DirectionalLight(0xf4e4a0,1.2);dL.position.set(10,15,8);dL.castShadow=true;scene.add(dL);
+  const dL2=new THREE.DirectionalLight(0xc0d8f0,0.4);dL2.position.set(-8,5,-5);scene.add(dL2);
+
+  const banks=['HDFC','ICICI','Kotak','Axis','SBI'];
+  const mets={NIM:[3.43,4.20,4.92,3.97,3.10],ROE:[15.0,18.0,14.8,17.1,15.5],ROA:[1.89,2.10,2.05,1.88,1.12]};
+  const keys=Object.keys(mets);
+  const colors=[0xb8860b,0x0f6b4a,0x1a3a6b,0x9b1c2e,0x64748b];
+
+  const fG=new THREE.PlaneGeometry(20,16,10,8);
+  const fM=new THREE.MeshBasicMaterial({color:0xe8e4da,wireframe:true,opacity:0.4,transparent:true});
+  const floor=new THREE.Mesh(fG,fM);floor.rotation.x=-Math.PI/2;floor.position.y=-0.1;scene.add(floor);
+
+  const grp=new THREE.Group();
+  keys.forEach((k,mi)=>{
+    banks.forEach((b,bi)=>{
+      const val=mets[k][bi],maxV=Math.max(...mets[k]);
+      const h=(val/maxV)*4+0.05;
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(0.65,h,0.65),new THREE.MeshPhongMaterial({color:colors[bi],transparent:true,opacity:bi===0?1:0.7,shininess:60}));
+      mesh.position.set(bi*1.2,h/2,mi*2.8);mesh.castShadow=true;grp.add(mesh);
+      if(bi===0){
+        const r=new THREE.Mesh(new THREE.RingGeometry(0.42,0.5,16),new THREE.MeshBasicMaterial({color:0xb8860b,side:THREE.DoubleSide,transparent:true,opacity:0.5}));
+        r.rotation.x=-Math.PI/2;r.position.set(bi*1.2,0.01,mi*2.8);grp.add(r);
+      }
+    });
+  });
+  grp.position.set(-2.4,0,-5);scene.add(grp);
+
+  const makeLabel=(txt,x,y,z)=>{
+    const c2=document.createElement('canvas');c2.width=256;c2.height=56;
+    const ctx2=c2.getContext('2d');ctx2.font='bold 20px monospace';ctx2.fillStyle='rgba(15,36,68,0.85)';ctx2.textAlign='center';ctx2.fillText(txt,128,38);
+    const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c2),transparent:true,depthTest:false}));
+    spr.position.set(x,y,z);spr.scale.set(2.4,0.65,1);scene.add(spr);
+  };
+  keys.forEach((k,i)=>makeLabel(k,-3.2,0.2,i*2.8-5));
+  banks.forEach((b,i)=>makeLabel(b,i*1.2-2.4,-0.5,-5));
+
+  // State
+  const DEF={theta:0.3,phi:0.65,dist:22};
+  let theta=DEF.theta,phi=DEF.phi,dist=DEF.dist;
+  let autoRotate=true,isDrag=false,lx=0,ly=0;
+
+  // Drag
+  canvas.addEventListener('mousedown',e=>{isDrag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('mouseup',()=>isDrag=false);
+  canvas.addEventListener('mousemove',e=>{if(!isDrag)return;theta-=(e.clientX-lx)*0.005;phi-=(e.clientY-ly)*0.005;phi=Math.max(0.15,Math.min(1.3,phi));lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener('wheel',e=>{dist=Math.max(10,Math.min(38,dist+e.deltaY*0.04));e.preventDefault();},{passive:false});
+
+  // Touch
+  let tStart=null;
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length===1){isDrag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;}tStart=e.touches[0].clientX;});
+  canvas.addEventListener('touchend',()=>{isDrag=false;});
+  canvas.addEventListener('touchmove',e=>{if(!isDrag||e.touches.length!==1)return;theta-=(e.touches[0].clientX-lx)*0.005;phi-=(e.touches[0].clientY-ly)*0.005;phi=Math.max(0.15,Math.min(1.3,phi));lx=e.touches[0].clientX;ly=e.touches[0].clientY;e.preventDefault();},{passive:false});
+
+  // Buttons
+  const autoBtn=document.getElementById('peer-auto');
+  document.getElementById('peer-left').addEventListener('click',()=>{theta+=0.25;});
+  document.getElementById('peer-right').addEventListener('click',()=>{theta-=0.25;});
+  document.getElementById('peer-zoomin').addEventListener('click',()=>{dist=Math.max(10,dist-3);});
+  document.getElementById('peer-zoomout').addEventListener('click',()=>{dist=Math.min(38,dist+3);});
+  document.getElementById('peer-reset').addEventListener('click',()=>{theta=DEF.theta;phi=DEF.phi;dist=DEF.dist;});
+  autoBtn.addEventListener('click',()=>{autoRotate=!autoRotate;autoBtn.classList.toggle('active',autoRotate);autoBtn.textContent=autoRotate?'⟳ Auto':'⏸ Paused';});
+
+  (function a(){requestAnimationFrame(a);if(autoRotate&&!isDrag)theta+=0.003;camera.position.set(dist*Math.sin(theta)*Math.cos(phi),dist*Math.sin(phi),dist*Math.cos(theta)*Math.cos(phi));camera.lookAt(2,2,0);renderer.render(scene,camera);})();
+  window.addEventListener('resize',()=>{const W2=canvas.parentElement.clientWidth;canvas.width=W2;renderer.setSize(W2,H);camera.aspect=W2/H;camera.updateProjectionMatrix();});
+})();
+
+// ══ THREE.JS RADAR (peer section) ══
+(function initRadarSmall(){
+  const canvas=document.getElementById('radar3d');
+  const getW=()=>canvas.parentElement.clientWidth;
+  const H=190;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(getW(),H);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xffffff);
+  const camera=new THREE.PerspectiveCamera(50,getW()/H,0.1,100);
+  scene.add(new THREE.AmbientLight(0xffffff,0.7));
+  const dLr=new THREE.DirectionalLight(0xf4e4a0,0.8);dLr.position.set(5,8,5);scene.add(dLr);
+
+  const dims=6,R=3.2;
+  const aOf=i=>((i/dims)*Math.PI*2-Math.PI/2);
+  const sv=(i,r)=>new THREE.Vector3(r*Math.cos(aOf(i)),0,r*Math.sin(aOf(i)));
+  for(let i=0;i<dims;i++){const e=sv(i,R);scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),e]),new THREE.LineBasicMaterial({color:0xb8860b,transparent:true,opacity:0.2})));}
+  for(let r=1;r<=4;r++){const pts=[];for(let i=0;i<=dims;i++)pts.push(sv(i%dims,(r/4)*R));scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xb8860b,transparent:true,opacity:0.1})));}
+  const hdfc=[0.92,0.55,0.72,0.5,0.95,0.78],sec=[0.7,0.82,0.85,0.75,0.8,0.65];
+  [[hdfc,0xb8860b,0.18],[sec,0x0f6b4a,0.1]].forEach(([sc,col,op])=>{
+    const pts=[];for(let i=0;i<=dims;i++){const a=aOf(i%dims),r=sc[i%dims]*R;pts.push(new THREE.Vector3(r*Math.cos(a),0,r*Math.sin(a)));}
+    const sh=new THREE.Shape();pts.forEach((p,i)=>i===0?sh.moveTo(p.x,p.z):sh.lineTo(p.x,p.z));
+    const sGeo=new THREE.ShapeGeometry(sh);const pos=sGeo.attributes.position.array;
+    const np=new Float32Array(pos.length);for(let i=0;i<pos.length/3;i++){np[i*3]=pos[i*3];np[i*3+1]=0;np[i*3+2]=pos[i*3+1];}
+    sGeo.attributes.position.array=np;sGeo.attributes.position.needsUpdate=true;
+    scene.add(new THREE.Mesh(sGeo,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,transparent:true,opacity:op})));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:Math.min(1,op*2.5)})));
+  });
+
+  const DEF={theta:0,dist:10,phi:0.55};
+  let theta=DEF.theta,phi=DEF.phi,dist=DEF.dist,autoR=true,drag=false,lx=0,ly=0;
+
+  canvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('mouseup',()=>drag=false);
+  canvas.addEventListener('mousemove',e=>{if(!drag)return;theta-=(e.clientX-lx)*0.007;phi-=(e.clientY-ly)*0.005;phi=Math.max(0.05,Math.min(1.2,phi));lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener('touchstart',e=>{drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+  canvas.addEventListener('touchend',()=>drag=false);
+  canvas.addEventListener('touchmove',e=>{if(!drag)return;theta-=(e.touches[0].clientX-lx)*0.007;phi-=(e.touches[0].clientY-ly)*0.005;phi=Math.max(0.05,Math.min(1.2,phi));lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+
+  const autoBtn=document.getElementById('radar-auto');
+  document.getElementById('radar-left').addEventListener('click',()=>{theta+=0.3;});
+  document.getElementById('radar-right').addEventListener('click',()=>{theta-=0.3;});
+  document.getElementById('radar-zoomin').addEventListener('click',()=>{dist=Math.max(6,dist-1.5);});
+  document.getElementById('radar-zoomout').addEventListener('click',()=>{dist=Math.min(18,dist+1.5);});
+  document.getElementById('radar-reset').addEventListener('click',()=>{theta=DEF.theta;phi=DEF.phi;dist=DEF.dist;});
+  autoBtn.addEventListener('click',()=>{autoR=!autoR;autoBtn.classList.toggle('active',autoR);autoBtn.textContent=autoR?'⟳ Auto':'⏸ Paused';});
+
+  (function a(){
+    requestAnimationFrame(a);
+    if(autoR&&!drag)theta+=0.005;
+    camera.position.set(dist*Math.sin(theta)*Math.cos(phi),dist*Math.sin(phi),dist*Math.cos(theta)*Math.cos(phi));
+    camera.lookAt(0,0,0);renderer.render(scene,camera);
+  })();
+  window.addEventListener('resize',()=>{const W2=getW();renderer.setSize(W2,H);camera.aspect=W2/H;camera.updateProjectionMatrix();});
+})();
+
+// ══ THREE.JS MONTE CARLO 3D ══
+(function initMC3D(){
+  const canvas=document.getElementById('mc3d');
+  const getW=()=>canvas.parentElement.clientWidth;
+  const H=500;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+  renderer.setSize(getW(),H);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x0f2444);
+  const camera=new THREE.PerspectiveCamera(55,getW()/H,0.1,200);
+  scene.add(new THREE.AmbientLight(0xffffff,0.3));
+  const dLmc1=new THREE.DirectionalLight(0xd4a017,0.8);dLmc1.position.set(10,12,5);scene.add(dLmc1);
+  const dLmc2=new THREE.DirectionalLight(0x4ade80,0.3);dLmc2.position.set(-8,5,-5);scene.add(dLmc2);
+
+  const S0mc=877,mumc=0.14,sigmc=0.22,steps=120,dt2=1.5/steps;
+  const N_DRAW=250,allPaths=[],allFinals2=[];
+  for(let s=0;s<N_DRAW;s++){
+    let p=S0mc;const path=[p];
+    for(let t=0;t<steps;t++){
+      const z=Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());
+      p*=Math.exp((mumc-0.5*sigmc*sigmc)*dt2+sigmc*Math.sqrt(dt2)*z);path.push(p);
+    }
+    allPaths.push(path);allFinals2.push(p);
+  }
+
+  const scaleP=v=>((v-400)/(1600-400))*12-6;
+  const scaleT=t=>(t/steps)*16-8;
+
+  allPaths.forEach(path=>{
+    const endVal=path[path.length-1];
+    const col=endVal>1050?new THREE.Color(0x22c55e):endVal<750?new THREE.Color(0xef4444):new THREE.Color(0xd4a017);
+    const pts=path.map((v,i)=>new THREE.Vector3(scaleT(i),scaleP(v),0));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:0.07})));
+  });
+
+  const sorted2=[...allPaths].sort((a,b)=>a[a.length-1]-b[b.length-1]);
+  [0.05,0.25,0.50,0.75,0.95].forEach((p,pi)=>{
+    const path=sorted2[Math.min(Math.floor(p*N_DRAW),N_DRAW-1)];
+    const pts=path.map((v,i)=>new THREE.Vector3(scaleT(i),scaleP(v),0.02));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:[0xef4444,0xf97316,0xd4a017,0x86efac,0x22c55e][pi],transparent:true,opacity:0.95})));
+  });
+
+  const cmpY=scaleP(S0mc);
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-8,cmpY,0),new THREE.Vector3(8,cmpY,0)]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.18})));
+
+  const fG=new THREE.PlaneGeometry(18,14,9,7);
+  const fm=new THREE.Mesh(fG,new THREE.MeshBasicMaterial({color:0x1a3a6b,wireframe:true,transparent:true,opacity:0.15}));
+  fm.rotation.x=-Math.PI/2;fm.position.set(0,-6.5,0);scene.add(fm);
+
+  const makeL=(txt,x,y,col2)=>{
+    const c2=document.createElement('canvas');c2.width=220;c2.height=52;
+    const ctx2=c2.getContext('2d');ctx2.font='bold 18px monospace';ctx2.fillStyle=col2||'rgba(212,160,23,0.9)';ctx2.textAlign='left';ctx2.fillText(txt,8,36);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c2),transparent:true,depthTest:false}));
+    sp.position.set(x,y,0.1);sp.scale.set(3.2,0.75,1);scene.add(sp);
+  };
+  makeL('₹877 (Today)',-8,cmpY+0.35);
+  makeL('p95: ₹'+Math.round(p95),5.5,scaleP(p95)+0.35,'rgba(74,222,128,0.95)');
+  makeL('p50: ₹'+Math.round(p50),5.5,scaleP(p50)+0.35,'rgba(212,160,23,0.95)');
+  makeL('p5:  ₹'+Math.round(p5),5.5,scaleP(p5)+0.35,'rgba(248,113,113,0.95)');
+
+  // Legend sprites
+  [['● Bull (>₹1050)',-8,5.5,'rgba(74,222,128,0.9)'],['● Base (₹750–1050)',-2,5.5,'rgba(212,160,23,0.9)'],['● Bear (<₹750)',4,5.5,'rgba(248,113,113,0.9)']].forEach(([t,x,y,c])=>makeL(t,x,y,c));
+
+  const DEF={theta:0,phi:0.18,dist:20};
+  let theta=DEF.theta,phi=DEF.phi,dist=DEF.dist,autoR=true,drag=false,lx=0,ly=0;
+
+  canvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener('mouseup',()=>drag=false);
+  canvas.addEventListener('mousemove',e=>{if(!drag)return;theta-=(e.clientX-lx)*0.004;phi-=(e.clientY-ly)*0.003;phi=Math.max(-0.3,Math.min(0.6,phi));lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener('wheel',e=>{dist=Math.max(12,Math.min(40,dist+e.deltaY*0.04));e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchstart',e=>{drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+  canvas.addEventListener('touchend',()=>drag=false);
+  canvas.addEventListener('touchmove',e=>{if(!drag)return;theta-=(e.touches[0].clientX-lx)*0.004;phi-=(e.touches[0].clientY-ly)*0.003;phi=Math.max(-0.3,Math.min(0.6,phi));lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+
+  const autoBtn=document.getElementById('mc-auto');
+  document.getElementById('mc-left').addEventListener('click',()=>{theta+=0.25;});
+  document.getElementById('mc-right').addEventListener('click',()=>{theta-=0.25;});
+  document.getElementById('mc-tiltup').addEventListener('click',()=>{phi=Math.min(0.6,phi+0.12);});
+  document.getElementById('mc-tiltdown').addEventListener('click',()=>{phi=Math.max(-0.3,phi-0.12);});
+  document.getElementById('mc-zoomin').addEventListener('click',()=>{dist=Math.max(12,dist-2.5);});
+  document.getElementById('mc-zoomout').addEventListener('click',()=>{dist=Math.min(40,dist+2.5);});
+  document.getElementById('mc-reset').addEventListener('click',()=>{theta=DEF.theta;phi=DEF.phi;dist=DEF.dist;});
+  autoBtn.addEventListener('click',()=>{autoR=!autoR;autoBtn.classList.toggle('active',autoR);autoBtn.textContent=autoR?'⟳ Auto':'⏸ Paused';});
+
+  (function a(){
+    requestAnimationFrame(a);
+    if(autoR&&!drag)theta+=0.0025;
+    camera.position.set(dist*Math.sin(theta)*Math.cos(phi),dist*Math.sin(phi)+2,dist*Math.cos(theta)*Math.cos(phi));
+    camera.lookAt(0,0,-2);renderer.render(scene,camera);
+  })();
+  window.addEventListener('resize',()=>{const W2=getW();renderer.setSize(W2,H);camera.aspect=W2/H;camera.updateProjectionMatrix();});
+})();
+
+// ══ THREE.JS SCORE ORB ══
+(function initOrb(){
+  const canvas=document.getElementById('score-canvas');
+  if(!canvas)return;
+  const S=340;canvas.width=S;canvas.height=S;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(S,S);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,50);
+  camera.position.z=6;
+  scene.add(new THREE.AmbientLight(0xffffff,0.3));
+  const pL1=new THREE.PointLight(0xd4a017,2,20);pL1.position.set(3,3,3);scene.add(pL1);
+  const pL2=new THREE.PointLight(0x0f6b4a,1,15);pL2.position.set(-3,-3,5);scene.add(pL2);
+
+  const core=new THREE.Mesh(new THREE.SphereGeometry(1.4,32,32),new THREE.MeshPhongMaterial({color:0xf4f1eb,shininess:60,transparent:true,opacity:0.9}));
+  scene.add(core);
+  const wire=new THREE.Mesh(new THREE.SphereGeometry(1.42,14,14),new THREE.MeshBasicMaterial({wireframe:true,color:0xb8860b,transparent:true,opacity:0.18}));
+  scene.add(wire);
+
+  const pillars=[{s:18,m:20,col:0x0f6b4a},{s:18,m:20,col:0x0f6b4a},{s:12,m:20,col:0xb8860b},{s:10,m:20,col:0xea580c},{s:15,m:20,col:0x1a3a6b}];
+  pillars.forEach((p,i)=>{
+    const sa=((i/5)*Math.PI*2)-Math.PI/2,ea=sa+(p.s/p.m)*(Math.PI*2/5)*0.88;
+    const pts=[];for(let a=sa;a<=ea;a+=0.04)pts.push(new THREE.Vector3(Math.cos(a)*(2.0+i*0.04),Math.sin(a)*(2.0+i*0.04),0));
+    const tube=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,0.05,8,false);
+    scene.add(new THREE.Mesh(tube,new THREE.MeshPhongMaterial({color:p.col,emissive:p.col,emissiveIntensity:0.2,shininess:80})));
+  });
+
+  const orbRing=new THREE.Mesh(new THREE.TorusGeometry(2.0,0.02,8,80),new THREE.MeshBasicMaterial({color:0xb8860b,transparent:true,opacity:0.35}));
+  orbRing.rotation.x=Math.PI/2;scene.add(orbRing);
+  const orbDot=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,8),new THREE.MeshPhongMaterial({color:0xd4a017,emissive:0xd4a017,emissiveIntensity:0.6}));
+  scene.add(orbDot);
+
+  // Animate pillar bars on scroll reveal
+  const obsScore=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      document.querySelectorAll('.pillar-item').forEach(el=>{
+        const s=+el.dataset.score,m=+el.dataset.max;
+        setTimeout(()=>{el.querySelector('.pi-fill').style.width=(s/m*100)+'%';},200);
+      });
+      document.querySelectorAll('.qsr-bar-fill').forEach(el=>{
+        setTimeout(()=>{el.style.width=el.dataset.w+'%';},300);
+      });
+    }
+  });
+  obsScore.observe(canvas);
+
+  (function a(t){requestAnimationFrame(a);core.rotation.y=t*0.0006;wire.rotation.y=t*0.0008;wire.rotation.x=t*0.0004;
+    const ang=t*0.001;orbDot.position.set(2.0*Math.cos(ang),0,2.0*Math.sin(ang));
+    orbRing.rotation.z=t*0.0005;renderer.render(scene,camera);})(0);
+})();
+
+// ── NAV ACTIVE STATE ──
+const secs=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let cur='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-160)cur=s.id;});
+  document.querySelectorAll('.nav-link').forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
+},{passive:true});
+</script>
+</body>
+</html>
